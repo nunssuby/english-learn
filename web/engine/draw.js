@@ -78,6 +78,16 @@ export async function draw({ title, colors, ratio = 4 / 3, base = null, guide = 
 }
 export const letterGuide = ch => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 700" width="1400" height="700"><g fill="none" stroke="#A89CD0" stroke-width="26" stroke-linecap="round" stroke-dasharray="1 44">${[230, 700, 1170].map(x => `<g transform="translate(${x} 350)">${ch}</g>`).join('')}</g><path d="M40 190H1360M40 510H1360" stroke="#D8DEFF" stroke-width="5"/></svg>`)
 export const LETTERS = {
+  r: '<path d="M-92 -145V150M-92 0Q-75 -166 105 -145"/>',
+  l: '<path d="M-15 -274V108Q-15 150 36 150"/>',
+  k: '<path d="M-115 -274V150M110 -145L-115 39M-38 -24L122 150"/>',
+  j: '<path d="M60 -146V164Q60 315 -100 245M60 -249V-245"/>',
+  v: '<path d="M-135 -147L0 148L135 -147"/>',
+  w: '<path d="M-174 -147L-86 147L0 -80L86 147L174 -147"/>',
+  y: '<path d="M-130 -147L0 130M128 -147L-28 202Q-64 290 -145 245"/>',
+  z: '<path d="M-121 -147H121L-121 147H121"/>',
+  x: '<path d="M-125 -147L125 147M125 -147L-125 147"/>',
+  q: '<ellipse cx="-10" rx="127" ry="148"/><path d="M117 -147V278"/>',
   u: '<path d="M-120 -148V36C-120 193 120 185 120 22M120 -148V148"/>',
   b: '<ellipse cx="10" rx="125" ry="148"/><path d="M-115 -275V148"/>',
   e: '<path d="M-132 -10H132C132 -198 -132 -198 -132 0C-132 145 15 191 111 104"/>',

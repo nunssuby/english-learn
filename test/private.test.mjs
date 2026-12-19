@@ -121,10 +121,15 @@ test('가상 보안 키로 등록·재인증하고 승인한 자녀만 열고 �
       assert.equal(r.status,200,day+' '+step.id)
     }
   }
+  for(const [step,target] of [['pair','b'],['build','bed']]){
+    const observation={day:37,area:'읽기',step,target,result:'도움 뒤'}
+    assert.equal((await call('observe',observation,scoped)).status,200)
+  }
   const final=await (await call('state',null,child)).json()
-  assert.equal(final.journey.level,4)
+  assert.deepEqual(final.observations.map(x=>x.target),['b'])
+  assert.equal(final.journey.level,8)
   assert.equal(final.journey.ending?.goal,'rocket')
-  assert.deepEqual(final.journey.pages,[5,10,15,20])
+  assert.deepEqual(final.journey.pages,[5,10,15,20,25,30,35,40])
   assert.equal(final.coins,Object.values(lessons).flatMap(x=>x.steps).reduce((n,x)=>n+(x.coins||0),0))
   await call('leave',{},child)
   assert.equal((await call('state',null,child)).status,401)

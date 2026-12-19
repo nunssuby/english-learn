@@ -233,7 +233,7 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
       store.save()
       send(res,200,view(store.s))
     },
-    'GET state': (req, res, url, store) => { const { id, days, coins, items, words, drawings } = store.s; send(res, 200, { id, days, coins, items, words, drawings, journey:view(store.s), today: today() }) },
+    'GET state': (req, res, url, store) => { const { id, days, coins, items, words, drawings } = store.s; send(res, 200, { id, days, coins, items, words, drawings, observations:(store.s.observations||[]).filter(r=>r.step==='pair'), journey:view(store.s), today: today() }) },
     // 아이가 앨범에 남긴 자기 목소리를 다시 듣는다. 가장 나중에 남긴 것을 준다.
     'GET kept': (req, res, url, store) => {
       const row = store.s.heard.filter(x => x.keep && x.keep === url.searchParams.get('keep') && !x.again).at(-1)

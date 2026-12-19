@@ -18,7 +18,7 @@ await need("[data-go]"); const DRV=__DRIVE__;
 const one=async (name,go)=>{ window.__step="start"; await go(); await z(400); const r=await DRV("__MODE__"); await z(1200); out.push(name+": "+JSON.stringify(r)); if(!r.finished) throw Error(out.join(" | ")) };
 const L=(await import("/lessons/index.js")).default, ns=Object.keys(L).map(Number), last=Math.max(...ns);
 for(const n of ns.filter(n=>n>=__FIRST__)) await one(n+"회차",async()=>(await need("[data-go]")).click());
-if(last>=6 && last<=20){
+if(last>=10 && last%5===0){
  const week=end=>Array.from({length:5},(_,i)=>end-4+i).join(","); const stones=()=>Array.from(document.querySelectorAll(".stone"),x=>+x.dataset.n).join(",");
  if(stones()!==week(last)) throw Error(stones());
  (await need("[data-prev]")).click();

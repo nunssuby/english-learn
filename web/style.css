@@ -233,3 +233,25 @@ input.pin { font: 800 44px var(--ko); letter-spacing: .3em; text-align: center; 
   .home.guest-choices .front img { height: 14vh; }
   .home.guest-choices .btn { min-height: 44px; padding: 8px 14px; font-size: 17px; }
 }
+.case-cue { display: grid; place-items: center; font: bold clamp(40px, 7vh, 80px) system-ui; color: var(--ink); background: #fff6cf; border: 4px solid var(--ink); border-radius: 18px; padding: 6px 28px; white-space: nowrap; }
+.river[data-world="5"] { background:linear-gradient(#ffecd5,#fff6cc); }
+.river[data-world="5"] .water { background:#ea9278; }
+.river[data-world="6"] { background:linear-gradient(#c8f1de,#ffefc0); }
+.river[data-world="6"] .water { background:#58b697; }
+.river[data-world="7"] { background:linear-gradient(#f6dff2,#fef0db); }
+.river[data-world="7"] .water { background:#c297ce; }
+.river[data-world="8"] { background:linear-gradient(#fff3b7,#fee3a9); }
+.river[data-world="8"] .water { background:#74bee2; }
+.tray:has(.word3) .cards .card.word3 {
+  width: clamp(136px, 26vw, 360px);
+  height: min(100%, 230px);
+  font-size: clamp(42px, 7vw, 100px);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.tray:has(.case-cue) .cards .card.letter {
+  width: min(16vw, 23vh, 175px);
+  height: auto;
+  font-size: min(8vw, 12vh, 88px);
+  padding: 5px;
+}

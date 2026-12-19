@@ -13,15 +13,15 @@ export function attach(store, first) {
 export function view(s) {
   let end=0
   while (s.days[end+1]?.done) end++
-  const pages=[5,10,15,20].filter(n=>n<=end)
-  const level=Math.min(4,pages.length+1)
+  const pages=[5,10,15,20,25,30,35,40].filter(n=>n<=end)
+  const level=Math.min(8,pages.length+1)
   return {...s.journey,level,pages,world:s.journey.world ?? level}
 }
 
 export function remember(s,n) {
   const j=s.journey, list=j.memories[j.active]
   if (!list.includes(n)) list.push(n)
-  if (view(s).pages.length===4) j.ending ??= {goal:j.goal,friend:j.active,picks:{...j.picks}}
+  if (view(s).pages.length>=4) j.ending ??= {goal:j.goal,friend:j.active,picks:{...j.picks}}
 }
 
 export function change(s,b) {

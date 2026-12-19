@@ -182,7 +182,7 @@ test('여행 놀이는 열린 세계마다 다른 듣기 활동을 쓰며 수업
   const {outing}=await import('../web/engine/journey.js')
   assert.equal(typeof outing,'function')
   const names=new Set()
-  for(let world=1;world<=4;world++){
+  for(let world=1;world<=8;world++){
     const scene=outing(world)
     names.add(scene.title)
     assert.equal(scene.cards.length,3)
@@ -192,5 +192,5 @@ test('여행 놀이는 열린 세계마다 다른 듣기 활동을 쓰며 수업
       assert.match(card.art,/<svg/)
     }
   }
-  assert.equal(names.size,4)
+  assert.equal(names.size,8)
 })

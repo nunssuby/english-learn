@@ -3,11 +3,13 @@ import {api,pending,drawingUrl,saveDrawing} from './api.js'
 import {draw} from './draw.js'
 
 export const goals={rainbow:'무지개 다리',rocket:'별빛 로켓',treasure:'보물섬'}
-export const finishNote=j=>j.ending
+export const finishNote=j=>j.pages?.includes(40)
+  ? '40회차 완성! 40번 돌의 ‘이야기’에서 햇살 그림책 다섯 장을 다시 볼 수 있어요.'
+  : j.ending
   ? goals[j.ending.goal]+' 완성! 20번 돌에서 ‘전시회’를 누르면 내 그림책을 다시 볼 수 있어요.'
   : '다음 수업을 만들고 있어요. 노란 돌을 누르면 다시 할 수 있어요.'
 export const icons={rainbow:'🌈',rocket:'🚀',treasure:'🏝️'}
-const places=['🏠 그림 가게','🐾 동물 거리','🧺 소풍 숲','☁️ 구름 전시장']
+const places=['🏠 그림 가게','🐾 동물 거리','🧺 소풍 숲','☁️ 구름 전시장','🚂 기차 여행','🦓 동물원','💌 보물 우체국','📖 햇살 도서관']
 export const place=j=>places[j.world-1]
 export const mark=k=>k==='unicorn'?'☀️ 해님':'🌙 달님'
 export const badge=n=>n>=5?'🏅':n>=3?'😊':n?'👋':'🌱'
@@ -113,9 +115,9 @@ export function travel(state,back){
   add('h2','나의 꿈')
   const dreams=row()
   for(const [key,name] of Object.entries(goals))choose(dreams,'goal',key,icons[key]+' '+name,j.goal===key)
-  add('h2','여행책 · '+j.pages.length+'/4장')
+  add('h2','여행책 · '+j.pages.length+'/8장')
   const book=row()
-  for(const n of [5,10,15,20]){
+  for(const n of [5,10,15,20,25,30,35,40]){
     if(!j.pages.includes(n)){add('span',n+'회차 후',book);continue}
     const art=state.drawings.find(d=>d.name===j.picks[n])||state.drawings.filter(d=>d.day<=n&&d.day>n-5).at(-1)
     const b=button(book,places[n/5-1],()=>{
@@ -154,6 +156,17 @@ export function outing(world){
     card('e_blue_cat',ANIMALS.cat(blue),'파란 고양이'),card('e_red_cat',ANIMALS.cat(red),'빨간 고양이'),card('e_blue_dog',ANIMALS.dog(blue),'파란 개')]}
   if(world===3)return {title:'소풍 숲 · 새가 몇 마리 왔을까?',day:8,cards:[3,4,5].map(n=>
     card('s_pick'+(n-3),ANIMALS.bird(blue).repeat(n),n+'마리'))}
+  const trips=[
+    ['기차 여행 · 표 색깔을 찾아 줘',['s_pick_red','🔴','빨강'],['s_pick_blue','🔵','파랑'],['s_pick_green','🟢','초록']],
+    ['동물원 · 누구의 발자국일까?',['e_zebra','🦓','얼룩말'],['e_rat','🐀','쥐'],['e_fox','🦊','여우']],
+    ['보물 우체국 · 누구에게 무엇을 보낼까?',['e_queen','👸','여왕'],['e_king','🤴','왕'],['e_box','📦','상자']],
+    ['햇살 도서관 · 들리는 낱말을 찾아 줘',['e_vet','vet','수의사'],['e_van','van','승합차'],['e_web','web','거미줄']]
+  ]
+  if(trips[world-5]){
+    const [title,...choices]=trips[world-5]
+    return {title,day:21,cards:choices.map(([sound,text,label])=>card(sound,
+      `<svg viewBox="0 0 100 100"><text x="50" y="67" font-size="${world===8?40:65}" text-anchor="middle">${text}</text></svg>`,label))}
+  }
   return {title:'구름 전시장 · 손님이 찾는 작품을 골라 줘',day:10,cards:[
     card('s_pick0',ANIMALS.fish(blue),'파란 물고기'),card('s_pick1',ANIMALS.cat(red),'빨간 고양이'),card('s_pick2',ANIMALS.bird('#282438'),'검은 새')]}
 }
