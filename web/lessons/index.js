@@ -10,4 +10,6 @@ import day8 from './day8.js'
 import day9 from './day9.js'
 import day10 from './day10.js'
 
-export default { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10 }
+import { picnic } from './week3.js'
+
+export default { 11:picnic(11),12:picnic(12),13:picnic(13),14:picnic(14),15:picnic(15), 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10 }

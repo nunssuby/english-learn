@@ -80,15 +80,15 @@ test('가상 보안 키로 등록·재인증하고 승인한 자녀만 열고 �
   assert.equal((await call('journey',{goal:'rocket'},scoped)).status,200)
   assert.equal((await call('step',{day:10,step:1,done:true,coins:500},scoped)).status,400)
   const lessons=(await import('../web/lessons/index.js')).default
-  for (const day of [1,2,3,4,5,6,7,8,9,10]) {
+  for (const day of Object.keys(lessons).map(Number)) {
     for (const [i,step] of lessons[day].steps.entries()) {
       const r=await call('step',{day,id:step.id,step:i+1,done:true,coins:500},scoped)
       assert.equal(r.status,200,day+' '+step.id)
     }
   }
   const final=await (await call('state',null,child)).json()
-  assert.equal(final.journey.level,3)
-  assert.deepEqual(final.journey.pages,[5,10])
+  assert.equal(final.journey.level,4)
+  assert.deepEqual(final.journey.pages,[5,10,15])
   assert.equal(final.coins,Object.values(lessons).flatMap(x=>x.steps).reduce((n,x)=>n+(x.coins||0),0))
   await call('leave',{},child)
   assert.equal((await call('state',null,child)).status,401)

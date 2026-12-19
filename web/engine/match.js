@@ -1,6 +1,21 @@
 // 무슨 말을 했는지만 본다. 발음을 평가하지 않는다.
 // say: 영어 답, near: 인식기가 자주 잘못 적는 말, sound: 한글로 적힌 영어, ko: 한국어 뜻
 export const WORDS = {
+  apple: { say: ['apple'], near: [], sound: ['애플'], ko: ['사과'], whole: true },
+  banana: { say: ['banana'], near: [], sound: ['버내너'], ko: ['바나나'], whole: true },
+  milk: { say: ['milk'], near: [], sound: ['밀크'], ko: ['우유'], whole: true },
+  juice: { say: ['juice'], near: [], sound: ['쥬스'], ko: ['주스'], whole: true },
+  dad: { say: ['dad'], near: [], sound: ['대드'], ko: ['아빠'], whole: true },
+  mom: { say: ['mom'], near: [], sound: ['맘'], ko: ['엄마'], whole: true },
+  baby: { say: ['baby'], near: [], sound: ['베이비'], ko: ['아기'], whole: true },
+  nose: { say: ['nose'], near: [], sound: ['노즈'], ko: ['코'], whole: true },
+  head: { say: ['head'], near: [], sound: ['헤드'], ko: ['머리'], whole: true },
+  ears: { say: ['ears'], near: [], sound: ['이어즈'], ko: ['귀'], whole: true },
+  pot: { say: ['pot'], near: [], sound: ['팟'], ko: ['냄비'], whole: true },
+  dot: { say: ['dot'], near: [], sound: ['닷'], ko: ['점'], whole: true },
+  cap: { say: ['cap'], near: [], sound: ['캡'], ko: ['모자'], whole: true },
+  pig: { say: ['pig'], near: [], sound: ['피그'], ko: ['돼지'], whole: true },
+
   fan: { say: ['fan'], near: [], sound: ['팬'], ko: ['부채'], whole: true },
   sit: { say: ['sit'], near: [], sound: ['싯'], ko: ['앉다'], whole: true },
   pat: { say: ['pat'], near: [], sound: ['팻'], ko: ['고양이'], whole: true },
@@ -27,7 +42,7 @@ export const WORDS = {
   green: { say: ['green'], near: ['grin', 'clean', 'grain', 'queen', 'glean', 'greene', 'greeen', 'gleen', 'krin'], sound: ['그린', '그륀', '구린', '클린', '글린'], ko: ['초록', '녹색'] },
   pink: { say: ['pink'], near: ['ping', 'pinky', 'pic', 'fink', 'pinks', 'pin'], sound: ['핑크', '핀크', '삥크'], ko: ['분홍'] },
   purple: { say: ['purple'], near: ['purpose', 'people', 'pupil', 'purpo', 'pebble', 'papal', 'perple', 'papa', 'papo', 'puffle', 'pople'], sound: ['퍼플', '퍼풀', '파플', '퍼퍼', '펄플', '버플', '퍼블'], ko: ['보라'] },
-  cat: { say: ['cat', 'cats'], near: ['cut', 'kat', 'cad', 'ket', 'kit', 'cap', 'catch', 'ked'], sound: ['캣', '켓', '캐트', '캐츠', '케트', '캩'], ko: ['고양이', '야옹'] },
+  cat: { say: ['cat', 'cats'], near: ['cut', 'kat', 'cad', 'ket', 'kit', 'catch', 'ked'], sound: ['캣', '켓', '캐트', '캐츠', '케트', '캩'], ko: ['고양이', '야옹'] },
   like: { pattern: /\b(i|i'm|eye|ai|and i)\s+(like|likes|liked|love|lie|lied|light|life|lake|lack|lay|right|ride|white)\s+\S/i, koPattern: /(아이|아일|알|나는|난)\s*(라이크|라잌|라익|라이|러브)\s*\S/, anyKorean: true, hint: ['I like cats', 'I like blue', 'I like milk'] },
   black: { say: ['black'], near: ['blank', 'block', 'bleck', 'plaque', 'back', 'lack', 'blackie', 'brack', 'flack'], sound: ['블랙', '블렉', '블락', '브랙', '플랙', '블럭'], ko: ['검정', '검은', '까만', '까망', '깜장'] },
   white: { say: ['white'], near: ['wight', 'wide', 'why', 'quite', 'while', 'wait', 'whites', 'wyatt'], sound: ['화이트', '와이트', '와잇', '화잇', '하이트'], ko: ['하양', '하얀', '하얗', '흰'] },

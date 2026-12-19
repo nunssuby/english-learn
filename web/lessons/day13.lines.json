@@ -1,0 +1,134 @@
+{
+  "t_break": "day1",
+  "t_detective": "day1",
+  "t_same": "day1",
+  "t_guess_ok": "day1",
+  "t_watch": "day1",
+  "t_mouth_again": "day1",
+  "t_repeat": "day1",
+  "t_compare": "day1",
+  "t_sort": "day1",
+  "t_sort_again": "day1",
+  "t_how": "day1",
+  "t_sort_end": "day1",
+  "t_water": "day1",
+  "t_book": "day1",
+  "t_shop": "day1",
+  "t_sorry1": "day1",
+  "t_choose": "day1",
+  "t_together": "day1",
+  "t_korean": "day1",
+  "t_recall": "day1",
+  "t_paint_next": "day1",
+  "u_whisper": "day1",
+  "u_yay1": "day1",
+  "u_yay2": "day1",
+  "u_yay3": "day1",
+  "e_sun": "day1",
+  "e_milk": "day1",
+  "e_stop": "day1",
+  "s_bye": "day1",
+  "e_bird": "day3",
+  "e_here": "day3",
+  "e_thanks": "day3",
+  "t_my_mood": "day4",
+  "t_my_say": "day4",
+  "t_give": "day4",
+  "u_mood": "day1",
+  "e_im_happy": "day4",
+  "e_im_sad": "day4",
+  "e_im_angry": "day4",
+  "s_sam_wow": "day2",
+  "s_sam_hello": "day5",
+  "e_jump": "day1",
+  "e_clap": "day1",
+  "e_yes": "day1",
+  "e_no": "day1",
+  "e_cat": "day2",
+  "e_fish": "day3",
+  "e_dog": "day1",
+  "e_mat": "day4",
+  "e_sat": "day4",
+  "e_sam": "day5",
+  "e_pat": "day7",
+  "e_sit": "day8",
+  "e_bear": "day6",
+  "e_apple": "day1",
+  "e_nose": "day9",
+  "e_point": "day1",
+  "t_wait2": "day7",
+  "t_tiles": "day7",
+  "t_listen2": "day7",
+  "t_write2": "day7",
+  "s_what": "day6",
+  "e_octopus": "day11",
+  "e_ox": "day11",
+  "e_otter": "day11",
+  "e_banana": "day11",
+  "e_pot": "day11",
+  "e_dad": "day12",
+  "e_dot": "day12",
+  "e_juice": "day12",
+  "t_glass": "day11",
+  "t_action": "day11",
+  "t_picnic": "day11",
+  "t_own": "day11",
+  "t_switch": "day11",
+  "t_show": "day11",
+  "t_after": "day11",
+  "t_pack": "day11",
+  "e_act0": "day11",
+  "e_act1": "day11",
+  "e_act2": "day11",
+  "e_act3": "day11",
+  "e_act4": "day11",
+  "e_act5": "day11",
+  "e_cap": [
+    "amy",
+    "Cap."
+  ],
+  "e_cup": [
+    "amy",
+    "Cup."
+  ],
+  "e_mom": [
+    "amy",
+    "Mom."
+  ],
+  "e_baby": [
+    "amy",
+    "Baby."
+  ],
+  "s_find0": [
+    "sam",
+    "This is my dad."
+  ],
+  "s_find1": [
+    "sam",
+    "This is my mom."
+  ],
+  "s_find2": [
+    "sam",
+    "This is the baby."
+  ],
+  "s_change": [
+    "sam",
+    "Where is my mom?"
+  ],
+  "s_question": [
+    "sam",
+    "Who is this?"
+  ],
+  "t_poster": [
+    "teacher",
+    "곰 가족 중 한 명에게 줄 모자나 컵을 그려 줘."
+  ],
+  "u_hello": [
+    "uni",
+    "소풍에 올 가족에게 초대장을 전해 주자!"
+  ],
+  "u_farewell": [
+    "uni",
+    "다음엔 얼굴을 그려 보자!"
+  ]
+}

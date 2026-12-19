@@ -78,6 +78,10 @@ export async function draw({ title, colors, ratio = 4 / 3, base = null, guide = 
 }
 export const letterGuide = ch => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 700" width="1400" height="700"><g fill="none" stroke="#A89CD0" stroke-width="26" stroke-linecap="round" stroke-dasharray="1 44">${[230, 700, 1170].map(x => `<g transform="translate(${x} 350)">${ch}</g>`).join('')}</g><path d="M40 190H1360M40 510H1360" stroke="#D8DEFF" stroke-width="5"/></svg>`)
 export const LETTERS = {
+  o: '<ellipse rx="133" ry="148"/>',
+  d: '<ellipse cx="-15" rx="125" ry="148"/><path d="M110 -275V148"/>',
+  c: '<path d="M108 -106C-21 -223 -144 -108 -144 0S-21 223 108 106"/>',
+  g: '<ellipse cx="-15" rx="125" ry="148"/><path d="M110 -148V155Q110 331 -105 252"/>',
   f: '<path d="M105 -190Q-30 -265 -30 -110V150M-115 -65H90"/>',
   i: '<path d="M0 -55V150M0 -155V-150"/>',
   n: '<path d="M-125 -150V150M-125 -45C-125 -190 125 -190 125 -45V150"/>',

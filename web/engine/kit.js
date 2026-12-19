@@ -107,7 +107,7 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
       k.quiet()
       if (c.id === right) {
         const task = day + ':' + window.__step
-        if (['1:jars','2:find','3:paint','4:hi','6:find'].includes(task) || (day >= 7 && window.__step === 'find'))
+        if (['1:jars','2:find','3:paint','4:hi','6:find'].includes(task) || (day >= 7 && ['find','change'].includes(window.__step)))
           k.observe('듣기', right, tries ? '도움 뒤' : '혼자')
         A.sfx.good(); b.classList.add('good'); await k.sleep(320); return tries }
       b.classList.add('wiggle'); await k.sleep(350); say = await again?.(c, tries)
@@ -241,7 +241,7 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
       s = next(s, ev)
     }
     k.quiet(); k.clear()
-    if (word && !['any','order'].includes(word)) k.observe(['sam','sat','mat','sit','pat','fan'].includes(word) ? '읽기' : '말하기', word, spoken)
+    if (word && !['any','order'].includes(word)) k.observe((window.__step==='read'||['sam','sat','mat','sit','pat','fan'].includes(word)) ? '읽기' : '말하기', word, spoken)
     if (word && word !== 'any' && !again) later(() => api('POST', 'word', { word, level: s.level, day }))
     A.sfx.good(); return s.level
   }

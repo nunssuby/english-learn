@@ -1,0 +1,176 @@
+{
+  "t_break": "day1",
+  "t_detective": "day1",
+  "t_same": "day1",
+  "t_guess_ok": "day1",
+  "t_watch": "day1",
+  "t_mouth_again": "day1",
+  "t_repeat": "day1",
+  "t_compare": "day1",
+  "t_sort": "day1",
+  "t_sort_again": "day1",
+  "t_how": "day1",
+  "t_sort_end": "day1",
+  "t_water": "day1",
+  "t_book": "day1",
+  "t_shop": "day1",
+  "t_sorry1": "day1",
+  "t_choose": "day1",
+  "t_together": "day1",
+  "t_korean": "day1",
+  "t_recall": "day1",
+  "t_paint_next": "day1",
+  "u_whisper": "day1",
+  "u_yay1": "day1",
+  "u_yay2": "day1",
+  "u_yay3": "day1",
+  "e_sun": "day1",
+  "e_milk": "day1",
+  "e_stop": "day1",
+  "s_bye": "day1",
+  "e_bird": "day3",
+  "e_here": "day3",
+  "e_thanks": "day3",
+  "t_my_mood": "day4",
+  "t_my_say": "day4",
+  "t_give": "day4",
+  "u_mood": "day1",
+  "e_im_happy": "day4",
+  "e_im_sad": "day4",
+  "e_im_angry": "day4",
+  "s_sam_wow": "day2",
+  "s_sam_hello": "day5",
+  "e_jump": "day1",
+  "e_clap": "day1",
+  "e_yes": "day1",
+  "e_no": "day1",
+  "e_cat": "day2",
+  "e_fish": "day3",
+  "e_dog": "day1",
+  "e_mat": "day4",
+  "e_sat": "day4",
+  "e_sam": "day5",
+  "e_pat": "day7",
+  "e_sit": "day8",
+  "e_bear": "day6",
+  "e_apple": "day1",
+  "e_nose": "day9",
+  "e_point": "day1",
+  "t_wait2": "day7",
+  "t_tiles": "day7",
+  "t_listen2": "day7",
+  "t_write2": "day7",
+  "s_what": "day6",
+  "t_glass": [
+    "teacher",
+    "거울을 보며 방금 들은 소리를 흉내 내 볼까? 입이 어떻게 움직이니?"
+  ],
+  "t_action": [
+    "teacher",
+    "먼저 그림을 보며 따라 해 보자. 그 다음에는 소리만 듣고 움직여 봐!"
+  ],
+  "t_picnic": [
+    "teacher",
+    "손님이 말하는 그림을 하나씩 눌러 봐. 어떤 뜻일까?"
+  ],
+  "t_own": [
+    "teacher",
+    "이번에는 네가 골라 봐. 네 마음이 정답이야."
+  ],
+  "t_switch": [
+    "teacher",
+    "어라? 손님이 조금 다르게 말하네. 어떤 그림일까?"
+  ],
+  "t_show": [
+    "teacher",
+    "그림을 보며 기억나는 영어를 말해 봐. 한마디도 좋아."
+  ],
+  "t_after": [
+    "teacher",
+    "먼저 글자를 이어서 읽어 봐. 뒤에 어떤 그림이 숨어 있을까?"
+  ],
+  "t_pack": [
+    "teacher",
+    "오늘의 그림을 완성하고 손님에게 보여 주자."
+  ],
+  "e_act0": [
+    "amy",
+    "Clap your hands."
+  ],
+  "e_act1": [
+    "amy",
+    "Jump!"
+  ],
+  "e_act2": [
+    "amy",
+    "Stop!"
+  ],
+  "e_act3": [
+    "amy",
+    "Touch your nose."
+  ],
+  "e_act4": [
+    "amy",
+    "Touch your head."
+  ],
+  "e_act5": [
+    "amy",
+    "Touch your ears."
+  ],
+  "e_octopus": [
+    "amy",
+    "Octopus."
+  ],
+  "e_ox": [
+    "amy",
+    "Ox."
+  ],
+  "e_otter": [
+    "amy",
+    "Otter."
+  ],
+  "e_banana": [
+    "amy",
+    "Banana."
+  ],
+  "e_pot": [
+    "amy",
+    "Pot."
+  ],
+  "s_find0": [
+    "sam",
+    "I want an apple."
+  ],
+  "s_find1": [
+    "sam",
+    "I want a banana."
+  ],
+  "s_find2": [
+    "sam",
+    "I want some milk."
+  ],
+  "s_change": [
+    "sam",
+    "Can I have an apple, please?"
+  ],
+  "s_question": [
+    "sam",
+    "What do you want?"
+  ],
+  "t_poster": [
+    "teacher",
+    "사과랑 바나나, 우유 중에 하나를 골라 초대장에 그려 줘."
+  ],
+  "t_invite": [
+    "teacher",
+    "곰이랑 새 중에 누구를 초대할까? 한 친구를 골라 봐."
+  ],
+  "u_hello": [
+    "uni",
+    "숲에서 소풍 초대장이 왔어! 누구랑 갈까?"
+  ],
+  "u_farewell": [
+    "uni",
+    "다음에는 간식 바구니를 채우자!"
+  ]
+}

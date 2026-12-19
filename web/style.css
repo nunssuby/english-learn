@@ -212,3 +212,4 @@ input.pin { font: 800 44px var(--ko); letter-spacing: .3em; text-align: center; 
 .river[data-world="4"] .water { background:#bc94eb; }
 .river .far.dream { text-align:center; font-size:min(25vh,22vw); }
 .journey .outing button { flex-wrap:wrap; max-width:26vw; } .journey .outing svg:not(:only-child) { width:4vw; height:5vw; }
+.picnic-pic { font-size:clamp(35px,6vw,88px); line-height:1.25; }

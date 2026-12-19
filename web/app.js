@@ -132,7 +132,7 @@ function previewBar(n, step) {
 }
 
 function album(state) {
-  const names = { pet: '내 ' + pet.name, name: pet.name + ' 이름표', sign: '가게 간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드' }
+  const names = { pet: '내 ' + pet.name, name: pet.name + ' 이름표', sign: '가게 간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드', picnic:'소풍 그림', poster:'가족 소개 포스터' }
   const a = h('<section class="album" aria-label="앨범"><div class="top"><h1>내 앨범</h1><button class="btn">닫기</button></div><div class="grid"></div></section>')
   for (const d of [...state.drawings].reverse()) {
     const owner=PETS[d.friend]||pet

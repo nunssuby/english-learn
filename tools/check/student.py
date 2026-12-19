@@ -18,12 +18,12 @@ await need("[data-go]"); const DRV=__DRIVE__;
 const one=async (name,go)=>{ window.__step="start"; await go(); await z(400); const r=await DRV("__MODE__"); await z(1200); out.push(name+": "+JSON.stringify(r)); if(!r.finished) throw Error(out.join(" | ")) };
 const L=(await import("/lessons/index.js")).default, ns=Object.keys(L).map(Number), last=Math.max(...ns);
 for(const n of ns.filter(n=>n>=__FIRST__)) await one(n+"회차",async()=>(await need("[data-go]")).click());
-if(last>=6 && last<=10){
+if(last>=6 && last<=15){
  const stones=()=>Array.from(document.querySelectorAll(".stone"),x=>+x.dataset.n).join(",");
- if(stones()!=="6,7,8,9,10") throw Error(stones());
+ if(stones()!==(last===15?"11,12,13,14,15":"6,7,8,9,10")) throw Error(stones());
  (await need("[data-prev]")).click();
- if(stones()!=="1,2,3,4,5") throw Error(stones());
- (await need('.stone[data-n="4"]')).click();
+ if(stones()!==(last===15?"6,7,8,9,10":"1,2,3,4,5")) throw Error(stones());
+ (await need(last===15?'.stone[data-n="9"]':'.stone[data-n="4"]')).click();
  (await need(".parts [data-close]")).click();
  (await need("[data-current]")).click();
  out.push("지난주와 이번 주 이동 성공");

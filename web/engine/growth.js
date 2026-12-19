@@ -8,6 +8,6 @@ export function growth(rows,day) {
     const gap=(Date.parse(x.date)-Date.parse(previous.date))/86400000
     return gap>=3 && gap<=7
   })
-  const changed=now.filter(x=>day===10 && x.step==='find' && x.area==='듣기' && ['blue_fish','black_bird'].includes(x.target))
+  const changed=now.filter(x=>x.area==='듣기' && ((day===10 && x.step==='find' && ['blue_fish','black_bird'].includes(x.target)) || (day>=11 && day<=15 && x.step==='change')))
   return {later,changed}
 }
