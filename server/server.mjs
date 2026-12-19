@@ -1,3 +1,4 @@
+import { onVoiceFailure } from './voice-watch.mjs'
 import { issues, slack, deliver } from './issues.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
@@ -36,7 +37,7 @@ export const stamp = (re = /\.(js|css)$/) => {
   return crypto.createHash('sha1').update(list.map(f => f + fs.statSync(path.join(WEB, f)).mtimeMs).join()).digest('hex').slice(0, 10)
 }
 
-export function createServer({ dataDir, hear = whisper, notify = slack, requireExisting = false }) {
+export function createServer({ dataDir, hear = whisper, notify = slack, voiceNotify, requireExisting = false }) {
   if (requireExisting) {
     const ready = file => fs.existsSync(file) && JSON.parse(fs.readFileSync(file,'utf8'))
     const account = ready(path.join(dataDir,'state.json'))
@@ -44,6 +45,7 @@ export function createServer({ dataDir, hear = whisper, notify = slack, requireE
       throw Error('기존 가족 기록 확인 필요')
   }
   const auth = new Auth(dataDir), stores = Object.fromEntries(KIDS.map(k => [k, new Store(path.join(dataDir, 'kids', k))]))
+  const voiceFailed = onVoiceFailure(voiceNotify)
   const parents = new Map()
   // 밖에서 온 시도와 Mac mini에서 직접 한 시도를 따로 센다. 밖에서 누가 마구 틀려도 집에서는 열 수 있다.
   const tries = {}
@@ -117,7 +119,7 @@ export function createServer({ dataDir, hear = whisper, notify = slack, requireE
       if (!short || !hit()) row.en = await hear(wav, 'en', hint)
       if (!hit() && !spec.any) row.ko = await hear(wav, 'ko', '', true)
       if (keys.length) { row.found = findWord(keys, row); row.verdict = row.found ? 'yes' : 'unclear' } else row.verdict = judge(spec, row)
-    } catch (e) { row.verdict = 'down'; console.error('듣기 실패:', e.message) }
+    } catch { row.verdict = 'down' }
     return row
   }
   const isWav = wav => wav.subarray(0, 4).toString() === 'RIFF'
@@ -246,6 +248,7 @@ export function createServer({ dataDir, hear = whisper, notify = slack, requireE
       const id = Date.now().toString(36) + crypto.randomBytes(3).toString('hex'), name = id + '.wav'
       store.put('recordings', name, wav)
       const row = { id, day: +q.get('day') || 0, ask: (q.get('ask') || '').slice(0, 60), at: new Date().toISOString(), ...await understand(q, wav) }
+      if (row.verdict === 'down') void voiceFailed()
       if (q.get('again')) row.again = true
       if (q.get('keep')) row.keep = q.get('keep')
       store.s.heard.push(row); store.save()

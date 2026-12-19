@@ -5,12 +5,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { createServer } from '../server/server.mjs'
 
-async function family(t) {
+async function family(t, options = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(),'family-'))
   const notices = []
   const srv = createServer({ dataDir, notify: id => notices.push(id), hear: async (_,lang,prompt) => {
     assert.equal(lang,'ko'); assert.equal(prompt,''); return '안 들려'
-  } })
+  }, ...options })
   await new Promise(r=>srv.listen(0,'127.0.0.1',r))
   t.after(()=>{ srv.close(); srv.closeAllConnections(); fs.rmSync(dataDir,{recursive:true,force:true}) })
   let cookie = ''
@@ -103,4 +103,28 @@ test('알림 실패 뒤에는 같은 번호로 다시 시도하고 성공한 건
   for(let i=0;i<2;i++)await deliver(store,row,async id=>sent.push(id))
   assert.equal(row.pending,false)
   assert.deepEqual(sent,['test','test'])
+})
+test('아이 수업 중 인식 서버가 실패할 때만 알리고 연속 오류를 묶는다', async t=>{
+  const alerts=[]
+  let down=true
+  const {call}=await family(t,{
+    hear:async()=>{if(down)throw Error('private error');return 'other'},
+    voiceNotify:async text=>alerts.push(text)
+  })
+  const wav=Buffer.from('RIFF0000WAVEfmt ')
+  await call('try?word=one',wav)
+  assert.equal(alerts.length,0)
+  down=false
+  await call('hear?word=one',wav)
+  assert.equal(alerts.length,0)
+  down=true
+  const result=await (await call('hear?word=one',wav)).json()
+  assert.equal(result.verdict,'down')
+  await call('hear?word=one',wav)
+  assert.equal(alerts.length,1)
+  assert.match(alerts[0],/음성 인식/)
+  assert.doesNotMatch(alerts[0],/private|dragon|one|http/)
+  down=false
+  await call('hear?word=one',wav)
+  assert.equal(alerts.length,1)
 })
