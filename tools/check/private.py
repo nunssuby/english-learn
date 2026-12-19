@@ -9,4 +9,4 @@ def screen(path, text):
     assert 'PASS' in out
 screen('/parent','패스키 등록')
 screen('/','기기 연결')
-screen('/guest','기기 연결')
+screen('/guest','체험을 쉬고 있어요')

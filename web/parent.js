@@ -59,6 +59,22 @@ function trying() {
   return out
 }
 
+function guestSettings(all) {
+  const link = location.origin + '/guest'
+  return [
+    el('h2', '게스트 체험'),
+    el('p', all.guest ? '공개 중 · 주소를 아는 누구나 1~3회차를 체험할 수 있어요.' : '닫힘 · 게스트 체험을 공개하지 않아요.'),
+    el('p', '열면 1~3회차의 대본과 음성도 공개돼요. 마이크와 카메라를 쓰지 않고 그림은 서버에 저장하지 않아요. 외부 회원가입은 계속 닫혀 있어요.', {className:'muted'}),
+    el('p',link,{className:'tip'}),
+    act('주소 복사하기',async b=>{await navigator.clipboard.writeText(link); b.textContent='복사했어요'}),
+    ' ', act(all.guest ? '체험 닫기' : '1~3회차 체험 공개하기',async b=>{
+      b.disabled=true
+      try { await api('POST','guestmode',{on:!all.guest},head()); await show() }
+      finally { b.disabled=false }
+    })
+  ]
+}
+
 function settings(all) {
   if(session.private){
     const code=el('input',undefined,{inputMode:'numeric',maxLength:9,placeholder:'아이패드의 숫자 9개'})
@@ -72,15 +88,12 @@ function settings(all) {
     })).catch(()=>login())
     return [el('h1','우리 가족 설정'),el('h2','아이패드 연결'),el('p','지금 직접 보고 있는 아이패드의 번호만 입력하세요.'),code,...labels,
       act('연결 승인',async()=>{await api('POST','approve',{code:code.value,kids:kids.filter((_,i)=>checks[i].checked)});alert('아이패드에서 승인했어요를 눌러 주세요.');show()}),
-      el('h2','연결된 기기'),devices,el('h2','부모 인증'),act('예비 패스키 추가',async()=>{await passkey(false);await passkey(true);alert('등록했어요.')})]
+      el('h2','연결된 기기'),devices,...guestSettings(all),el('h2','부모 인증'),act('예비 패스키 추가',async()=>{await passkey(false);await passkey(true);alert('등록했어요.')})]
   }
-  const link = location.origin + '/guest', msg = el('p', '', { role: 'status' }), f = el('form', undefined, { className: 'pin' }), i = el('input', undefined, { type: 'password', inputMode: 'numeric', maxLength: 8, autocomplete: 'off', id: 'newpin' })
+  const msg = el('p', '', { role: 'status' }), f = el('form', undefined, { className: 'pin' }), i = el('input', undefined, { type: 'password', inputMode: 'numeric', maxLength: 8, autocomplete: 'off', id: 'newpin' })
   f.append(el('label', '새 PIN', { htmlFor: 'newpin' }), i, el('button', 'PIN 바꾸기'), msg)
   f.onsubmit = async e => { e.preventDefault(); try { await api('POST', 'pin', { pin: i.value }, head()); i.value = ''; msg.textContent = 'PIN을 바꿨어요.' } catch (x) { msg.textContent = x.message } }
-  const copy = act('주소 복사하기', async b => { await navigator.clipboard.writeText(link); b.textContent = '복사했어요' })
-  return [el('h1', '설정'),
-    el('h2', '게스트 체험'), el('p', all.guest ? '열려 있어요. 아래 주소를 아는 사람은 비밀번호 없이 1회차를 해 볼 수 있어요.' : '닫혀 있어요. 주소를 열어도 체험할 수 없어요.'), el('p', link, { className: 'tip' }), el('p', '게스트의 목소리와 그림은 저장하지 않아요. 우리 아이들의 기록도 볼 수 없어요.', { className: 'muted' }),
-    copy, ' ', act(all.guest ? '체험 닫기' : '체험 열기', async () => { await api('POST', 'guestmode', { on: !all.guest }, head()); show() }),
+  return [el('h1', '설정'),...guestSettings(all),
     el('h2', '부모 PIN'), el('p', '새 기기에서 가게를 처음 열 때와 부모 화면을 열 때 써요. 숫자 6~8자리로 정해 주세요.'), f]
 }
 

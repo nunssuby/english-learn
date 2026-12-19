@@ -85,11 +85,39 @@ function front() {
   const c = cover(`<h1>내 표식을 골라요</h1><div class="street">${(session.private?Object.keys(session.pins):KIDS).map(shopFront).join('')}</div><div class="row under">${session.guest ? '<a class="btn plain" href="/guest">손님으로 체험하기</a>' : ''}<a class="link" href="/parent">부모 화면</a></div>`, 'road')
   c.querySelectorAll('.shop').forEach(b => b.onclick = () => enter(b.dataset.shop))
 }
+const guestDays = [1, 2, 3]
 async function guestFront() {
   who = 'guest'; gone(); delete root.dataset.pet
-  try { await api('POST', 'guest', {}) } catch (e) { cover(`<h1>${e.message}</h1><p>나중에 다시 들러 주세요.</p>`, 'plainwall'); return }
-  const c = cover(`<h1>영어로 여는 그림 가게</h1><p>영어로 말하는 손님을 맞으며 듣고 말하는 첫 번째 수업이에요. 함께할 친구를 골라 주세요.</p><div class="street">${(session.private?Object.keys(session.pins):KIDS).map(shopFront).join('')}</div><p class="small">15분에서 20분쯤 걸리고, 언제든 그만해도 돼요. 목소리와 그림은 저장하지 않아서, 창을 닫으면 모두 사라져요.</p>`, 'road')
-  c.querySelectorAll('.shop').forEach(b => b.onclick = () => { setPet(b.dataset.shop); useLocal(blank()); home() })
+  try { await api('POST', 'guest', {}) } catch (e) {
+    const c = cover('<h1></h1><p>나중에 다시 들러 주세요.</p><a class="btn plain" href="/">첫 화면</a>', 'plainwall')
+    $('h1', c).textContent = e.status === 403 ? '지금은 체험을 쉬고 있어요' : '가게에 연결할 수 없어요'
+    return
+  }
+  const c = cover(`<h1>친구와 그림 가게 체험하기</h1><p>함께할 친구를 고르면 1~3회차 중 어디서든 시작할 수 있어요.</p>
+    <div class="street">${Object.keys(PETS).map(shopFront).join('')}</div>
+    <p class="small">마이크와 카메라 없이 손으로 놀아요. 그림은 이 창에서만 보이고 새로 열면 사라져요.</p>`, 'road')
+  c.querySelectorAll('.shop').forEach(b => b.onclick = () => {
+    setPet(b.dataset.shop); gone(); home()
+  })
+}
+
+function guestLessons(state, ended) {
+  const title = ended ? ended+'회차를 마쳤어요!' : pet.shop
+  const note = ended === 3 ? '4회차부터는 가족 전용이에요. 앞 수업은 다시 할 수 있어요.' : '마음에 드는 수업을 골라요. 여러 번 해도 좋아요.'
+  const c = cover(`<div class="front"><img alt="" src="${myPet(state)}"></div>
+    <h1>${title}</h1><p>${note}</p><p role="alert"></p>
+    <div class="row">${guestDays.map(n=>`<button class="btn" data-guest-day="${n}">${n}회차 · ${LESSONS[n].title}</button>`).join('')}</div>
+    <div class="row"><button class="btn plain" data-album>앨범 보기</button><button class="btn plain" data-free>자유롭게 그리기</button><button class="btn plain" data-back>친구 바꾸기</button></div>`, 'guest-choices')
+  for (const button of c.querySelectorAll('[data-guest-day]')) button.onclick = async () => {
+    c.querySelectorAll('button').forEach(b=>b.disabled=true)
+    await open(button, text => {
+      $('[role=alert]', c).textContent=text
+      c.querySelectorAll('button').forEach(b=>b.disabled=false)
+    }, Number(button.dataset.guestDay), state, 0)
+  }
+  $('[data-album]', c).onclick = () => album(state)
+  $('[data-free]', c).onclick = async () => { await freeDraw(state); gone(); home(ended) }
+  $('[data-back]', c).onclick = () => { gone(); guestFront() }
 }
 const blank = (coins = 0) => ({ id: null, days: {}, coins, items: [], words: {}, drawings: [] })
 
@@ -98,6 +126,7 @@ async function lesson(n, state, from, again) {
   const L = LESSONS[n], { lines, url } = await prepare(n), steps = again ? L.steps.filter(s => again.includes(s.id)) : L.steps, first = again ? 0 : from ?? (state.days[n]?.step || 0)
   A.setVoices(url)
   const k = makeKit({ day: n, lines, state, pet, skipper: who === 'preview', again: !!again })
+  if (who === 'guest') k.hand = k.touchOnly = true
   // 코인은 바로 보여 주고, 저장이 모두 끝난 뒤에 서버의 수와 맞춘다.
   const agree = r => { if (r && !pending()) k.setCoins(r.coins) }
   k.buy = async (item, price) => { await saved(5000); try { const r = await api('POST', 'buy', { item, price }); k.setCoins(r.coins); state.items = r.items; return true } catch { return false } }
@@ -109,7 +138,14 @@ async function lesson(n, state, from, again) {
   k.dress(); if (again) { if (steps[0] !== L.steps[0]) k.uniIn() } else if (from === undefined && first) { k.uniIn(); k.corner(L.steps[first]?.corner ?? 4); k.tell(['t_break']); await k.button('계속할래요') } else if (first) k.uniIn()
   for (let i = first; i < steps.length; i++) {
     const s = steps[i], t = performance.now()
-    if (who === 'guest' && s.guest === false) continue
+    if (who === 'guest') {
+      if (s.guest === false || s.id === 'mirror') continue
+      if (i && steps[i - 1].corner !== s.corner) {
+        try { await api('GET','guest') } catch (e) {
+          if (e.status === 401) { k.close(); main.replaceChildren(); return guestFront() }
+        }
+      }
+    }
     k.view(); k.corner(s.corner); if (s.visitor) k.come(s.visitor); k.clear()
     window.__step = s.id
     if (who === 'preview') $('.preview select').value = i
@@ -151,6 +187,12 @@ async function freeDraw(state) {
 // 수업을 연다. 소리를 켜려면 아이가 누른 바로 그때 불러야 한다.
 async function open(b, alert, n, state, from, again) {
   b.disabled = true; A.wake(); A.sfx.bell()
+  if (who === 'guest') {
+    try { await api('GET','guest') } catch (e) {
+      if (e.status === 401) return guestFront()
+      return alert('연결을 확인하고 다시 눌러 주세요.')
+    }
+  }
   try { await prepare(n) } catch { alert('수업을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); b.disabled = false; return }
   removeHomeHelp?.(); gone(); lesson(n, state, from, again)
 }
@@ -240,25 +282,26 @@ function parts(n, state, say) {
 async function home(ended = 0, again = false) {
   const state = await api('GET', 'state')
   if (who === 'child') { if(pet.id!==state.journey.active)setPet(state.journey.active);return trail(state, ended, again) }
-  // 게스트는 1회차만, 부모 미리 보기는 고른 단계를 연다.
-  const guest = who === 'guest', n = guest ? 1 : previewOf, from = guest ? undefined : startAt
-  const title = guest ? ended ? '첫 번째 수업을 마쳤어요' : pet.shop : ended ? '미리 보기가 끝났어요' : '미리 보기'
-  const note = guest ? ended ? '그린 그림은 이 창을 닫기 전까지 앨범에서 볼 수 있어요.' : '' : ended ? '기록은 남지 않았어요.' : `${n}회차 ${startAt + 1}단계 “${LESSONS[n].steps[startAt].name}”부터 시작해요. 기록은 남지 않아요.`
+  if (who === 'guest') return guestLessons(state, ended)
+  const n = previewOf, from = startAt
+  const title = ended ? '미리 보기가 끝났어요' : '미리 보기'
+  const note = ended ? '기록은 남지 않았어요.' : `${n}회차 ${startAt + 1}단계 “${LESSONS[n].steps[startAt].name}”부터 시작해요. 기록은 남지 않아요.`
   if (!ended) prepare(n).catch(() => {})
   const c = cover(`<div class="front"><img alt="" src="${myPet(state)}"></div>
     <h1>${title}</h1>${note ? `<p>${note}</p>` : ''}<p role="alert"></p>
-    <div class="row">${ended ? '' : `<button class="btn" data-go>${guest ? '가게 문 열기' : '여기서 시작하기'}</button>`}<button class="btn plain" data-album>앨범 보기</button><button class="btn plain" data-free>자유롭게 그리기</button><button class="btn plain" data-back>${guest ? '처음으로' : '부모 화면으로'}</button></div>`)
+    <div class="row">${ended ? '' : `<button class="btn" data-go>여기서 시작하기</button>`}<button class="btn plain" data-album>앨범 보기</button><button class="btn plain" data-free>자유롭게 그리기</button><button class="btn plain" data-back>부모 화면으로</button></div>`)
   if (!ended) $('[data-go]', c).onclick = e => open(e.currentTarget, t => $('[role=alert]', c).textContent = t, n, state, from)
   $('[data-album]', c).onclick = () => album(state)
-  $('[data-back]', c).onclick = () => { if (guest) guestFront(); else location.href = '/parent' }
+  $('[data-back]', c).onclick = () => { location.href = '/parent' }
   $('[data-free]', c).onclick = async () => { await freeDraw(state); gone(); home(ended) }
 }
 
 let startAt = 0, previewOf = 1
 session = await api('GET', 'session').catch(() => null)
 if (!session) cover('<h1>가게에 연결할 수 없어요</h1><p>Mac mini에서 가게가 켜져 있는지, 아이패드가 인터넷에 연결되어 있는지 확인해 주세요.</p><button class="btn" onclick="location.reload()">다시 연결하기</button>', 'plainwall')
+else if(location.pathname === '/guest') { useLocal(blank()); guestFront() }
 else if(session.private&&!session.family&&! (session.parent&&q.has('preview'))){
-  const c=cover(`<h1>우리 가족 그림 가게</h1><p>처음 쓰는 아이패드는 부모님이 연결해 주세요.</p><strong role="status"></strong><button class="btn" data-pair>기기 연결</button><a class="link" href="/parent">부모 화면</a>`,'plainwall')
+  const c=cover(`<h1>우리 가족 그림 가게</h1><p>처음 쓰는 아이패드는 부모님이 연결해 주세요.</p><strong role="status"></strong><button class="btn" data-pair>기기 연결</button>${session.guest ? '<a class="btn plain" href="/guest">손님으로 체험하기</a>' : ''}<a class="link" href="/parent">부모 화면</a>`,'plainwall')
   let ticket
   const b=$('[data-pair]',c),msg=$('[role=status]',c)
   b.onclick=async()=>{
@@ -273,7 +316,6 @@ else if(session.private&&!session.family&&! (session.parent&&q.has('preview'))){
     }catch{b.textContent='승인 후 다시 확인'}finally{b.disabled=false}
   }
 }
-else if (!session.private && location.pathname === '/guest') guestFront()
 else {
   if (!session.setup) await askPin('부모님이 PIN을 정해 주세요', '숫자 4~8자리예요. 부모 화면을 열 때도 써요.', 'setup', 'PIN 정하기')
   if (PETS[q.get('preview')]) {

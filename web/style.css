@@ -216,3 +216,20 @@ input.pin { font: 800 44px var(--ko); letter-spacing: .3em; text-align: center; 
 .card.letter-pair { font: 700 clamp(42px, 6vw, 80px)/1 var(--en); width: clamp(120px, 17vw, 205px); white-space: nowrap; }
 .card.book-page { width: min(49vw, 480px); aspect-ratio: auto; padding: 14px; font: 700 clamp(21px, 2.5vw, 34px)/1.2 var(--en); }
 .card.book-page .picnic-pic { font-size: clamp(60px, 11vw, 136px); }
+
+/* 체험 화면의 세 친구와 회차 선택 */
+.road .street:has(.shop:nth-child(3)) .shop { --w: min(28vw, 45vh, 360px); }
+.guest-choices .row { flex-wrap: wrap; justify-content: center; }
+.guest-choices [data-guest-day] { font-size: clamp(18px, 2vw, 28px); }
+.home.guest-choices { align-content: center; gap: clamp(8px, 2vh, 20px); padding: 12px; overflow: auto; }
+.home.guest-choices .front { position: static; }
+.home.guest-choices .front img { position: static; translate: none; display: block; height: min(26vh, 25vw); }
+.home.guest-choices .front::before { height: 7vh; z-index: -1; }
+.home.guest-choices .front::after { height: 29vh; }
+.home.guest-choices h1 { font-size: clamp(24px, 3vw, 44px); padding: 8px 24px; }
+.home.guest-choices [role=alert]:empty { display: none; }
+.home.guest-choices p { font-size: clamp(16px, 2vw, 24px); }
+@media (max-height: 580px) {
+  .home.guest-choices .front img { height: 14vh; }
+  .home.guest-choices .btn { min-height: 44px; padding: 8px 14px; font-size: 17px; }
+}

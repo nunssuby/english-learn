@@ -85,7 +85,11 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
   if(auth.s.home&&!origin)throw Error('가족 전용 설정 필요')
   const family = req => home ? !!home.device(req) : cookie(req).shop === auth.family()
   const kidOf = req => { if (!family(req)) return null; const c = cookie(req).kid; return KIDS.find(k => auth.s.kids[k] && (!home||home.device(req).kids.includes(k)) && c === childKey(req,k)) || null }
-  const guest = req => !home && auth.s.guest && cookie(req).guest === auth.sign('guest')
+  // 기존 PIN 모드의 공개 여부는 가족 전용으로 이관하지 않는다.
+  const guestConfig = () => home ? auth.s.home : auth.s
+  const guestOpen = () => guestConfig().guest === true
+  let guestKey = crypto.randomUUID()
+  const guest = req => guestOpen() && cookie(req).guest === guestKey
   const parent = req => {
     if(home)return home.parent(req)
     const t = req.headers['x-parent'] || new URL(req.url, 'http://x').searchParams.get('p')
@@ -142,8 +146,8 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
     ...home?.routes,
     'GET session': (req, res) => {
       const f = family(req)
-      if(home)return send(res,200,{private:true,setup:true,family:f,guest:false,kid:kidOf(req),registered:home.ready(),parent:parent(req),pins:f?Object.fromEntries(home.device(req).kids.map(k=>[k,!!auth.s.kids[k]])):undefined})
-      send(res, 200, { setup: !!auth.s.pin, family: f, guest: auth.s.guest, kid: kidOf(req), ...(f ? { pins: Object.fromEntries(KIDS.map(k => [k, !!auth.s.kids[k]])) } : {}) })
+      if(home)return send(res,200,{private:true,setup:true,family:f,guest:guestOpen(),kid:kidOf(req),registered:home.ready(),parent:parent(req),pins:f?Object.fromEntries(home.device(req).kids.map(k=>[k,!!auth.s.kids[k]])):undefined})
+      send(res, 200, { setup: !!auth.s.pin, family: f, guest: guestOpen(), kid: kidOf(req), ...(f ? { pins: Object.fromEntries(KIDS.map(k => [k, !!auth.s.kids[k]])) } : {}) })
     },
     'POST setup': async (req, res) => {
       const { pin } = JSON.parse(await body(req, 1000))
@@ -183,7 +187,8 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
       if(home) visits.delete(home.device(req)?.id)
       send(res,200,{ok:true},{'Set-Cookie':setCookie(req,'kid','',0)})
     },
-    'POST guest': (req, res) => auth.s.guest ? send(res, 200, { ok: true }, { 'Set-Cookie': setCookie(req, 'guest', auth.sign('guest'), 86_400) }) : send(res, 403, { error: '지금은 체험을 쉬고 있어요.' }),
+    'GET guest': (req, res) => guest(req) ? send(res,200,{ok:true}) : send(res,401,{error:'체험이 끝났어요.'}),
+    'POST guest': (req, res) => guestOpen() ? send(res, 200, { ok: true }, { 'Set-Cookie': setCookie(req, 'guest', guestKey, 86_400) + (home && req.headers['x-forwarded-proto'] !== 'https' ? '; Secure' : '') }) : send(res, 403, { error: '지금은 체험을 쉬고 있어요.' }),
     // 기록을 남기지 않고 듣기만 한다. 게스트 체험과 부모 미리 보기에서 쓴다.
     // 거울이 안 보일 때의 카메라 상태. 사진이 아니라 숫자와 이름뿐이고, 우리 집 기기만 남길 수 있다.
     'POST camera': async (req, res) => {
@@ -194,7 +199,7 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
     },
     'POST try': async (req, res, url) => {
       const own = home?parent(req):family(req)
-      if (!own && !guest(req)) return send(res, 401, { error: 'login' })
+      if (!own && (home || !guest(req))) return send(res, 401, { error: 'login' })
       if (!own && !guestMay(req)) return send(res, 200, { verdict: 'down' })
       if (!own) guestsNow++
       try {
@@ -314,7 +319,7 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
       store.save(); send(res,200,{ok:true})
     },
     'POST resolve': reports.resolve,
-    'GET parent': (req, res) => send(res, 200, { today: today(), guest: auth.s.guest, kids: Object.fromEntries(KIDS.map(k => [k, { ...stores[k].s, hasPin: !!auth.s.kids[k] }])) }),
+    'GET parent': (req, res) => send(res, 200, { today: today(), guest: guestOpen(), kids: Object.fromEntries(KIDS.map(k => [k, { ...stores[k].s, hasPin: !!auth.s.kids[k] }])) }),
     'POST fix': async (req, res) => {
       const b = JSON.parse(await body(req, 2000)), store = pick(b), row = store?.s.heard.find(x => x.id === b.id)
       if (!row) return send(res, 404, { error: 'id' })
@@ -327,7 +332,14 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
       delete tries['kid:'+kid];auth.setKid(kid,pin);send(res,200,{ok:true})
     },
     'POST kidpin': async (req, res) => { const { kid } = JSON.parse(await body(req, 500)); if (!KIDS.includes(kid)) return send(res, 400, { error: 'kid' }); auth.setKid(kid, null); delete tries['kid:' + kid]; send(res, 200, { ok: true }) },
-    'POST guestmode': async (req, res) => { auth.s.guest = JSON.parse(await body(req, 500)).on === true; auth.save(); send(res, 200, { guest: auth.s.guest }) },
+    'POST guestmode': async (req, res) => {
+      const {on} = JSON.parse(await body(req,500))
+      if (typeof on !== 'boolean') return send(res,400,{error:'체험 공개 여부를 선택해 주세요.'})
+      if (!on) guestKey = crypto.randomUUID()
+      guestConfig().guest = on
+      auth.save()
+      send(res,200,{guest:guestOpen()})
+    },
     'POST pin': async (req, res) => {
       const { pin } = JSON.parse(await body(req, 500))
       if (typeof pin !== 'string' || !/^\d{6,8}$/.test(pin)) return send(res, 400, { error: '숫자 6~8자리로 정해 주세요.' })
@@ -357,7 +369,7 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
         if (req.method === 'POST' && req.headers['x-shop'] !== '1') return send(res, 403, { error: 'header' })
         if(home){
           home.clean()
-          if ((req.method==='POST'&&req.headers.origin!==origin)||['POST setup','POST login','POST guest','POST guestmode','POST pin','POST kidpin','POST erase'].includes(key))
+          if ((req.method==='POST'&&req.headers.origin!==origin)||['POST setup','POST login','POST pin','POST kidpin','POST erase'].includes(key))
             return send(res,403,{error:'가족 전용이에요.'})
         }
         if (Object.hasOwn(api,key)) return await api[key](req, res, url)
@@ -384,8 +396,11 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
       // Mac은 /Audio도 /audio로 열어 주므로 디스크에 적힌 진짜 경로로 판단한다.
       let real; try { real = fs.realpathSync.native(full) } catch { return send(res, 404, { error: 'not found' }) }
       const voice = /^(audio|lessons\/.*\.json$)/.test(path.relative(WEB, real))
-      const sample = /^(?:lessons\/day1(?:\.dragon)?\.lines\.json|audio\/day1(?:\.dragon)?\/\w+\.mp3)$/.test(path.relative(WEB, real))
-      if (voice && !(home?(parent(req)||kidOf(req)):family(req)) && !(sample && guest(req))) return send(res, 401, { error: 'login' })
+      const sample = /^(?:lessons\/day(?:[1-3](?:\.dragon)?|1\.rabbit)\.lines\.json|audio\/day(?:[1-3](?:\.dragon)?|1\.rabbit)\/\w+\.mp3)$/.test(path.relative(WEB, real))
+      if (voice && !(home ? (parent(req) || kidOf(req)) : family(req))) {
+        if (!sample || !guest(req)) return send(res,401,{error:'login'})
+        return file(req,res,full,'private, no-store')
+      }
       if (real.endsWith('.html')) {
         const html = fs.readFileSync(real, 'utf8').replace(/(src|href)="\/([\w-]+\.(?:js|css))"/g, `$1="/v/${stamp()}/$2"`).replace('<html ', `<html data-voice="${stamp(/\.mp3$/)}" `)
         res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'private, no-store', ...PAGE, 'Content-Length': Buffer.byteLength(html) })

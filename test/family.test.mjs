@@ -61,11 +61,15 @@ test('같은 장면의 첫 반응과 부모 관찰은 따로 남고 다시 하�
   assert.equal((await parent()).memos[0].text,memo.text)
   assert.equal((await (await call('state')).json()).memos,undefined)
 })
-test('게스트는 첫 수업 대본과 소리만 받는다', async t=>{
+test('게스트는 1~3회차 대본과 소리만 받는다', async t=>{
   const {call,auth}=await family(t)
   await call('guestmode',{on:true},auth)
   const g=await call('guest',{})
   const cookie=g.headers.get('set-cookie').split(';')[0]
+  for(const day of [1,2,3,4]){
+    const response=await fetch(new URL('/lessons/day'+day+'.lines.json',g.url),{headers:{cookie}})
+    assert.equal(response.status,day<=3?200:401)
+  }
   for(const path of ['/lessons/day6.lines.json','/audio/day6/e_bear.mp3','/audio/day1/manifest.json']){
     const status=(await fetch(new URL(path,g.url),{headers:{cookie}})).status
     assert.equal(status,fs.existsSync('web'+path)?401:404)

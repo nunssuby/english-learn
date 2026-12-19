@@ -286,8 +286,8 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
   k.pause = () => {
     if (cover) return
     setPaused(true); A.ctx.suspend()
-    cover = h(`<div class="cover" role="dialog" aria-label="잠깐 쉬기"><h1>잠깐 쉬는 중이에요</h1><p>${again ? '그만해도 괜찮아요. 무지개 길에서 언제든 또 고를 수 있어요.' : '그만해도 괜찮아요. 다음에 여기서부터 이어서 할 수 있어요.'}</p><div class="row"><button class="btn" data-go>계속하기</button><button class="btn plain" data-stop>오늘은 그만</button></div></div>`)
-    if (k.hand || k.micOff) { const b = h('<button class="btn plain">마이크 다시 켜기</button>'); b.onclick = () => { k.hand = k.micOff = false; $('[data-go]', cover).click() }; $('.row', cover).append(b) }
+    cover = h(`<div class="cover" role="dialog" aria-label="잠깐 쉬기"><h1>잠깐 쉬는 중이에요</h1><p>${k.touchOnly ? '체험을 끝내면 그림이 사라져요. 수업은 언제든 다시 고를 수 있어요.' : again ? '그만해도 괜찮아요. 무지개 길에서 언제든 또 고를 수 있어요.' : '그만해도 괜찮아요. 다음에 여기서부터 이어서 할 수 있어요.'}</p><div class="row"><button class="btn" data-go>계속하기</button><button class="btn plain" data-stop>오늘은 그만</button></div></div>`)
+    if (!k.touchOnly && (k.hand || k.micOff)) { const b = h('<button class="btn plain">마이크 다시 켜기</button>'); b.onclick = () => { k.hand = k.micOff = false; $('[data-go]', cover).click() }; $('.row', cover).append(b) }
     $('[data-go]', cover).onclick = async () => { cover.remove(); cover = null; await A.ctx.resume(); setPaused(false) }
     $('[data-stop]', cover).onclick = async e => { e.target.disabled = true; await saved(4000); location.reload() }
     document.body.append(cover); $('[data-go]', cover).focus()

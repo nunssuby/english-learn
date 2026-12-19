@@ -65,6 +65,41 @@ test('가상 보안 키로 등록·재인증하고 승인한 자녀만 열고 �
   assert.equal((await ceremony(false,false)).status,403)
   const guardian={cookie:cookie(await ceremony(false))}
   assert.equal((await call('parent',null,guardian)).status,200)
+  await t.test('패스키 부모만 1~3회차를 열고 닫으며 체험과 가입은 별개다',async()=>{
+    const guestState=async()=> (await (await call('session')).json()).guest
+    assert.equal(await guestState(),false)
+    assert.equal((await (await call('parent',null,guardian)).json()).guest,false)
+    assert.equal((await call('guestmode',{on:true})).status,401)
+    assert.equal((await call('guestmode',{on:true},{...guardian,origin:'https://wrong.example.org'})).status,403)
+    assert.equal((await call('guestmode',{on:true},guardian)).status,200)
+    assert.equal(await guestState(),true)
+    const startGuest=await call('guest',{})
+    assert.equal(startGuest.status,200)
+    const client={cookie:cookie(startGuest)}
+    assert.equal((await call('guest',null,client)).status,200)
+    assert.equal((await call('try',{},client)).status,401)
+    const asset=name=>fetch(new URL('/'+name,startGuest.url),{headers:client})
+    for(const day of [1,2,3,4,10,20]){
+      for(const pet of ['', '.dragon', ...(day===1?['.rabbit']:[])]){
+        const r=await asset('lessons/day'+day+pet+'.lines.json')
+        assert.equal(r.status,day<=3?200:401)
+        if(day<=3)assert.match(r.headers.get('cache-control'),/no-store/)
+      }
+    }
+    for(const path of ['state','parent','devices'])assert.equal((await call(path,null,client)).status,401)
+    for(const path of ['signup','register','guestmode','step','drawing','observe','hear'])
+      assert.ok((await call(path,{on:false},client)).status>=400,path)
+    assert.equal(await guestState(),true)
+    assert.equal((await call('guestmode',{on:false},guardian)).status,200)
+    assert.equal(await guestState(),false)
+    assert.equal((await call('guest',null,client)).status,401)
+    assert.equal((await asset('lessons/day2.lines.json')).status,401)
+    assert.equal((await call('try',{},client)).status,401)
+    assert.equal((await call('guest',{})).status,403)
+    await call('guestmode',{on:true},guardian)
+    assert.equal((await asset('lessons/day1.lines.json')).status,401)
+    await call('guestmode',{on:false},guardian)
+  })
   const {code,ticket}=await (await call('pair',{})).json()
   await call('approve',{code,kids:['dragon']},guardian)
   const device=cookie(await call('claim',{ticket}))

@@ -148,7 +148,12 @@ test('게스트와 미리 보기는 아무것도 남기지 않는다', async () 
   assert.equal((await (await call('POST', '/api/try?word=red', wav, g)).json()).verdict, 'yes')
   assert.equal((await (await call('POST', '/api/try?word=red', wav, { cookie: family })).json()).verdict, 'yes')
   assert.equal((await call('GET', '/lessons/day1.lines.json', null, g)).status, 200)
-  assert.match((await call('GET', '/v/0123456789/audio/day1.dragon/u_hello.mp3', null, g)).headers.get('cache-control'), /private.*immutable/)
+  for (const p of ['/v/0123456789/audio/day1.dragon/u_hello.mp3','/audio/day1.rabbit/u_hello.mp3','/audio/day2/u_hello.mp3','/audio/day3/u_hello.mp3']){
+    const media=await call('GET',p,null,g)
+    assert.equal(media.status,200,p)
+    assert.match(media.headers.get('cache-control'),/no-store/)
+  }
+  assert.equal((await call('GET','/v/0123456789/audio/day4/u_hello.mp3',null,g)).status,401)
   for (const [m, p] of [['GET', 'state'], ['POST', 'step'], ['POST', 'hear'], ['POST', 'drawing'], ['POST', 'kid'], ['GET', 'parent'], ['POST', 'erase'], ['POST', 'kidpin']]) assert.equal((await call(m, '/api/' + p, m === 'POST' ? {} : null, g)).status, 401, p)
   assert.equal((await call('POST', '/api/try?word=red', wav, { cookie: '' })).status, 401)
   assert.equal(snapshot(), before)

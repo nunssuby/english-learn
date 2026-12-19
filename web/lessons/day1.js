@@ -20,6 +20,7 @@ export default {
       k.view('wide')
       await k.t('t_hello'); await k.t('t_open'); await k.t('t_rule')
       k.uniIn(); await k.sleep(700); await k.u('u_hello')
+      if (k.touchOnly) return
       const m = k.mic(); k.tell(['t_mic'])
       const p = await m.wait(20000)
       const r = p === 'press' ? await m.hear({ word: 'any', ask: '마이크 켜 보기' }) : { verdict: p }
