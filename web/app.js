@@ -163,7 +163,7 @@ async function trail(state, ended, again, page) {
     return `<button class="stone ${kind}" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="${n}회차${done ? ', 다시 하기' : ''}">${stone(fill)}<b>${n}회차</b>${done ? `<i aria-hidden="true">${flower.repeat(Math.min(state.days[n].again || 0, 5))}</i>` : ''}</button>`
   }).join('')
   const title = ended && again ? '다시 해도 재미있었나요?' : ended ? `${ended}회차를 마쳤어요!` : '무지개까지 건너가요'
-  const note = week < current ? '노란 돌을 누르면 다시 할 수 있어요.' : next ? `${ended && !again ? '다음은 ' : ''}${next}회차, ${LESSONS[next].title}${state.days[1]?.done && !ended ? '. 노란 돌을 누르면 다시 할 수 있어요.' : ''}` : '다음 수업을 만들고 있어요. 노란 돌을 누르면 다시 할 수 있어요.'
+  const note = week < current ? '노란 돌을 누르면 다시 할 수 있어요.' : next ? `${ended && !again ? '다음은 ' : ''}${next}회차, ${LESSONS[next].title}${!ended && week > 1 && next === firstOf(week) ? ' 지난 수업은 ‘지난주’를 눌러 봐요.' : !ended && next > firstOf(week) ? ' 노란 돌을 누르면 다시 할 수 있어요.' : ''}` : '다음 수업을 만들고 있어요. 노란 돌을 누르면 다시 할 수 있어요.'
   if (next) prepare(next).catch(() => {})
   const c = cover(`<div class="river"><div class="far">${DECO.rainbow}</div><div class="water"></div><div class="bank"></div>${stones}<div class="ride"><div><span>${rider}</span><img alt="${pet.name}을 타고 있어요" src="${myPet(state)}"></div></div></div>
     <div class="top">${nav}<h1>${title}</h1><p aria-live="polite">${note}</p></div>
@@ -198,7 +198,9 @@ async function trail(state, ended, again, page) {
   $('[data-album]', c).onclick = () => album(state)
   $('[data-back]', c).onclick = async () => { await api('POST', 'leave', {}).catch(() => {}); session.kid = null; front() }
   $('[data-free]', c).onclick = async () => { await freeDraw(state); gone(); home() }
-  if (ended && !again && next === ended + 1) { busy = true; await new Promise(r => setTimeout(r, 900))
+  if (ended && !again && next === ended + 1) {
+    busy = true
+    await new Promise(r => setTimeout(r, 900))
     if (!c.isConnected) return
     if (week !== current) {
       if (!still) {
