@@ -25,6 +25,8 @@ def server():
         s.bind(('127.0.0.1', 0))
         port = s.getsockname()[1]
     env = {**os.environ, 'PORT': str(port), 'DATA_DIR': tempfile.mkdtemp(prefix='shop-check-')}
+    for key in ['SHOP_SLACK_WEBHOOK','SHOP_SLACK_WEBHOOK_FILE','SHOP_HOST','SHOP_REQUIRE_EXISTING','WHISPER_URL']:
+        env.pop(key, None)
     p = subprocess.Popen(['node', 'server/server.mjs'], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     atexit.register(p.terminate)
     time.sleep(2.5)

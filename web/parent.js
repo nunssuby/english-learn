@@ -1,10 +1,11 @@
+import { growth } from './engine/growth.js'
 import { api } from './engine/api.js'
 import { PETS } from './art/art.js'
 import L from './lessons/index.js'
 import { dueAt, metAt } from './engine/review.js'
 const main = document.querySelector('main')
 const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text }, props)
-const KO = { bear: 'bear 곰', elephant: 'elephant 코끼리', red: 'red 빨강', blue: 'blue 파랑', yellow: 'yellow 노랑', hello: 'hello 인사', bye: 'goodbye 인사', yes: 'yes', no: 'no', name: "I'm ___. 이름 말하기", green: 'green 초록', pink: 'pink 분홍', purple: 'purple 보라', cat: 'cat 고양이', like: 'I like ___. 좋아하는 것 말하기', black: 'black 검정', white: 'white 하양', orange: 'orange 주황', dog: 'dog 강아지', fish: 'fish 물고기', bird: 'bird 새', here: 'Here you are. 건네주며 하는 말', thanks: 'Thank you! 고맙다는 말', happy: "I'm happy. 기분 좋아요", sad: "I'm sad. 슬퍼요", angry: "I'm angry. 화났어요", brown: 'brown 갈색', mat: 'mat 혼자 읽기', sat: 'sat 혼자 읽기', sam: 'Sam 이름표 혼자 읽기', browndog: 'A brown dog. 색깔과 동물 함께 말하기', greenfish: 'A green fish. 색깔과 동물 함께 말하기' }
+const KO = { one:'one 하나', two:'two 둘', three:'three 셋', four:'four 넷', five:'five 다섯', big:'big 큰', small:'small 작은', pat:'Pat 이름표', sit:'sit 앉다', fan:'fan 부채', bear: 'bear 곰', elephant: 'elephant 코끼리', red: 'red 빨강', blue: 'blue 파랑', yellow: 'yellow 노랑', hello: 'hello 인사', bye: 'goodbye 인사', yes: 'yes', no: 'no', name: "I'm ___. 이름 말하기", green: 'green 초록', pink: 'pink 분홍', purple: 'purple 보라', cat: 'cat 고양이', like: 'I like ___. 좋아하는 것 말하기', black: 'black 검정', white: 'white 하양', orange: 'orange 주황', dog: 'dog 강아지', fish: 'fish 물고기', bird: 'bird 새', here: 'Here you are. 건네주며 하는 말', thanks: 'Thank you! 고맙다는 말', happy: "I'm happy. 기분 좋아요", sad: "I'm sad. 슬퍼요", angry: "I'm angry. 화났어요", brown: 'brown 갈색', mat: 'mat 혼자 읽기', sat: 'sat 혼자 읽기', sam: 'Sam 이름표 혼자 읽기', browndog: 'A brown dog. 색깔과 동물 함께 말하기', greenfish: 'A green fish. 색깔과 동물 함께 말하기' }
 const HOW = ['혼자 말했어요', '힌트를 듣고 말했어요', '골라서 답했어요', '같이 말했어요']
 const MOOD = { happy: '기분 좋음', sad: '슬픔', angry: '화남' }, KIND = { pet: '색칠한 친구', name: '이름표', sign: '간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드' }
 let token, tab = 'unicorn', seen = {}
@@ -57,9 +58,55 @@ function record(kid, s) {
   const manage = () => {
     const pin = act('비밀번호 다시 정하기', async () => { if (confirm(`${pet.shop}의 비밀번호를 지울까요? 아이가 다음에 열 때 새로 정해요. 수업 기록은 그대로예요.`)) { await api('POST', 'kidpin', { kid }, head()); show() } })
     const wipe = act('처음부터 다시 시작하기', async () => { if (prompt(`${pet.shop}의 녹음, 그림, 진도, 코인을 모두 지웁니다. 되돌릴 수 없어요. 지우려면 "지우기"라고 써 주세요.`) === '지우기') { await api('POST', 'erase', { kid }, head()); show() } }, 'danger')
-    return [el('h2', '관리'), el('p', s.hasPin ? '비밀번호를 정했어요.' : '아직 비밀번호가 없어요. 아이가 가게를 처음 열 때 스스로 정해요.'), el('p', '모든 기록은 집의 Mac mini에만 저장돼요.', { className: 'muted' }), ...(s.hasPin ? [pin, ' '] : []), ...(d || s.drawings.length ? [wipe] : [])]
+    return [el('h2', '관리'), el('p', s.hasPin ? '비밀번호를 정했어요.' : '아직 비밀번호가 없어요. 아이가 가게를 처음 열 때 스스로 정해요.'), el('p', '모든 기록은 가족 전용 서버에 저장돼요.', { className: 'muted' }), ...(s.hasPin ? [pin, ' '] : []), ...(d || s.drawings.length ? [wipe] : [])]
   }
-  if (!d) return [el('h1', '아직 첫 수업 전이에요'), el('p', `아이가 ${pet.shop}를 열면 여기에 기록이 쌓여요.`), ...manage()]
+  for (const row of [...(s.issues || [])].reverse()) {
+    const similar = s.issues.filter(x=>x.version===row.version && x.day===row.day && x.step===row.step && x.kind===row.kind)
+    const name = L[row.day]?.steps.find(x=>x.id===row.step)?.name || row.step
+    const update = async changes => { await api('POST','resolve',{kid,id:row.id,status:row.status,...changes},head()); show() }
+    const actions = el('div',undefined,{className:'go'})
+    for (const status of ['접수','확인 중','수정 시험 중','해결 확인']) actions.append(act(status,()=>update({status})))
+    actions.append(act('설명 고치기',()=>{ const text=prompt('실제 설명',row.text); if(text!==null)return update({text}) }),
+      act('삭제',()=>{if(confirm('이 요청을 지울까요?'))return update({status:'삭제'})},'danger'))
+    out.push(el('h2','도움 요청 #'+row.id+' · '+row.status),
+      el('p',new Date(row.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' · '+row.day+'회차 '+name+' · '+row.kind),
+      el('p',row.text||'설명 없음',{className:'tip'}),el('p','직전 동작 '+row.events.join(' → ')+' · 음성 버전 '+row.version,{className:'muted'}),actions)
+    if (similar.length>1) out.push(el('p','같은 버전과 장면의 비슷한 요청 '+similar.length+'건 · 재생 오류가 기록된 요청 '+similar.filter(x=>x.events.includes('audio-error')).length+'건'))
+    out.push(el('p','서버 접수 '+new Date(row.received).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+(row.again?' · 다시 하기':'')+(row.pending?' · 알림 대기 중':row.failures>=4?' · 알림 실패':''),{className:'muted'}))
+    const i=L[row.day]?.steps.findIndex(x=>x.id===row.step)
+    if(i>=0)out.push(el('a','현재 버전에서 이 장면 열기',{href:'/?preview='+kid+'&day='+row.day+'&step='+(i+1),target:'_blank'}))
+  }
+  out.push(el('h2', n + '회차 · 스스로 해 본 영어'),
+    el('p','말하기와 읽기는 기계가 들은 결과예요. 손으로 답하거나 인식이 불확실하면 미확인으로 두고 비율에서 빼요. 다시 하기는 세지 않아요.'))
+  const rows = s.observations || []
+  for (const area of ['듣기','말하기','읽기','쓰기 연습']) {
+    const group = rows.filter(x=>x.day===n && x.area===area)
+    if (!group.length) continue
+    const count = r => group.filter(x=>x.result===r).length
+    const solo = count('혼자'), helped = count('도움 뒤')
+    const score = solo + helped ? '첫 시도 '+solo+'/'+(solo+helped)+' · 도움 뒤 '+helped : '판단 보류'
+    out.push(el('h3',area+' · '+(area==='쓰기 연습'?group.length+'번 연습':score+' · 미확인 '+count('미확인'))))
+    for (const x of group) {
+      const prev = rows.filter(y=>y.day<n && y.date<x.date && y.area===area && y.target===x.target && y.step===x.step).at(-1)
+      out.push(el('p',x.target+' · '+(prev ? prev.day+'회차 '+prev.result+' → ' : '')+x.result+' ('+(L[n].steps.find(v=>v.id===x.step)?.name||x.step)+')'))
+    }
+  }
+  const {later,changed}=growth(rows,n)
+  for(const [title,items] of [['3~7일 뒤 다시 떠올리기',later],['Can I have …?로 바뀐 주문 듣기',changed]]){
+    if(!items.length)continue
+    const known=items.filter(x=>x.result!=='미확인')
+    const score=known.length?'첫 시도 '+known.filter(x=>x.result==='혼자').length+'/'+known.length:'판단 보류'
+    out.push(el('h3',title+' · '+score),el('p',items.map(x=>x.target.replaceAll('_',' ')+' '+x.result).join(' · ')))
+  }
+  if (!rows.some(x=>x.day===n)) out.push(el('p','아직 이 회차에 관찰한 반응이 없어요.'))
+  for (const m of s.memos || []) if (m.day===n) out.push(el('p',m.date+' · '+m.kind+' · '+m.text))
+  const notes = el('div',undefined,{className:'go'})
+  for (const kind of ['먼저 사용','질문 뒤','함께 연습']) notes.append(act(kind,async()=>{
+    const text=prompt('언제 어떤 말을 했나요? 예를 들어 저녁에 곰을 보고 먼저 bear라고 했어요.')
+    if(text?.trim()){await api('POST','memo',{kid,day:n,kind,text},head());show()}
+  }))
+  out.push(el('h3','집에서 본 모습 남기기'),notes)
+  if (!d) return [...out,el('h1', '아직 첫 수업 전이에요'), el('p', `아이가 ${pet.shop}를 열면 여기에 기록이 쌓여요.`), ...manage()]
   const sec = Object.values(d.steps).reduce((a, x) => a + x.sec, 0)
   if (all.length > 1) {
     const nav = el('nav', undefined, { className: 'tabs' })

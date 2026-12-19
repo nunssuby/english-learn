@@ -1,0 +1,161 @@
+{
+  "t_hello": "day6",
+  "u_hello": [
+    "uni",
+    "새 발자국이 또 생겼어! 몇 개나 될까?"
+  ],
+  "t_tracks": "day6",
+  "t_which_mouth": "day6",
+  "t_mouth_yes": "day6",
+  "t_mirror": [
+    "teacher",
+    "윗니를 아랫입술에 살짝 대고 바람을 길게 내보자."
+  ],
+  "t_write": "day6",
+  "t_move6": "day6",
+  "t_listen6": "day6",
+  "t_find6": "day6",
+  "t_card": "day6",
+  "u_end6": "day6",
+  "e_bear": "day6",
+  "e_elephant": "day6",
+  "e_it_bear": "day6",
+  "e_it_bird": "day6",
+  "e_it_elephant": "day6",
+  "s_what": "day6",
+  "s_card": "day6",
+  "t_break": "day1",
+  "t_detective": "day1",
+  "t_same": "day1",
+  "t_guess_ok": "day1",
+  "t_watch": "day1",
+  "t_mouth_again": "day1",
+  "t_repeat": "day1",
+  "t_compare": "day1",
+  "t_sort": "day1",
+  "t_sort_again": "day1",
+  "t_how": "day1",
+  "t_sort_end": "day1",
+  "t_water": "day1",
+  "t_book": "day1",
+  "t_shop": "day1",
+  "t_sorry1": "day1",
+  "t_choose": "day1",
+  "t_together": "day1",
+  "t_korean": "day1",
+  "t_recall": "day1",
+  "t_paint_next": "day1",
+  "u_whisper": "day1",
+  "u_yay1": "day1",
+  "u_yay2": "day1",
+  "u_yay3": "day1",
+  "u_end": "day1",
+  "e_point": "day1",
+  "e_sun": "day1",
+  "e_milk": "day1",
+  "e_stop": "day1",
+  "e_bye": "day1",
+  "s_bye": "day1",
+  "e_pink": "day2",
+  "e_purple": "day2",
+  "e_bird": "day3",
+  "e_here": "day3",
+  "e_thanks": "day3",
+  "t_my_mood": "day4",
+  "t_my_say": "day4",
+  "t_recall_jars": "day4",
+  "t_slip": "day4",
+  "t_slip_again": "day4",
+  "t_give": "day4",
+  "u_mood": "day4",
+  "e_im_happy": "day4",
+  "e_im_sad": "day4",
+  "e_im_angry": "day4",
+  "e_brown": "day4",
+  "s_sam_wow": "day4",
+  "s_sam_hello": "day5",
+  "e_jump": "day1",
+  "e_clap": "day1",
+  "e_yes": "day1",
+  "e_no": "day1",
+  "e_cat": "day2",
+  "e_fish": "day3",
+  "e_red_cat": "day3",
+  "e_blue_fish": "day3",
+  "e_black_bird": "day3",
+  "e_mat": "day4",
+  "e_sat": "day4",
+  "e_sam": "day5",
+  "t_read2": [
+    "teacher",
+    "봉투에 누구 이름이 있을까? 큰 글자도 작은 글자와 같은 소리가 나."
+  ],
+  "e_one": [
+    "amy",
+    "One."
+  ],
+  "e_two": [
+    "amy",
+    "Two."
+  ],
+  "e_three": [
+    "amy",
+    "Three."
+  ],
+  "e_fan": [
+    "amy",
+    "Fan."
+  ],
+  "s_pick0": [
+    "sam",
+    "One footprint."
+  ],
+  "s_pick1": [
+    "sam",
+    "Two footprints."
+  ],
+  "s_pick2": [
+    "sam",
+    "Three footprints."
+  ],
+  "e_pat": [
+    "amy",
+    "Pat."
+  ],
+  "s_count": [
+    "sam",
+    "How many?"
+  ],
+  "t_wait2": [
+    "teacher",
+    "아직 답은 비밀이야. 그림을 보고 먼저 생각해 봐."
+  ],
+  "t_tiles": [
+    "teacher",
+    "글자를 왼쪽부터 하나씩 소리 내 보고 붙여 봐."
+  ],
+  "t_listen2": [
+    "teacher",
+    "손님 말을 잘 들어 봐. 어떤 그림을 건네주면 될까?"
+  ],
+  "t_make2": [
+    "teacher",
+    "주문한 그림을 카드에 그려 줘. 다 그리면 손님에게 건네자."
+  ],
+  "t_move2": [
+    "teacher",
+    "들리는 만큼 손뼉을 쳐 봐. 마지막에는 동작을 멈춰!"
+  ],
+  "t_write2": [
+    "teacher",
+    "소리를 떠올리며 점선을 따라 써 보자."
+  ],
+  "t_count2": [
+    "teacher",
+    "나랑 같이 하나씩 세어 볼까?"
+  ],
+  "u_next2": [
+    "uni",
+    "오늘 만든 카드 정말 멋져! 다음에 또 가게를 열자!"
+  ]
+}

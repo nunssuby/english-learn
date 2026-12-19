@@ -25,8 +25,8 @@ export async function preload(urls) {
 // 소리는 한 번에 하나만 난다. 새 소리가 시작되면 앞의 소리는 멈춘다. 끝까지 들었으면 true.
 export const hush = () => { turn++; for (const s of live) try { s.stop() } catch {} }
 const take = () => { hush(); return turn }
-export async function playBuffer(buf, { gain = 1, me = take() } = {}) {
-  await running()
+export async function playBuffer(buf, { gain = 1, me = take(), duringHelp = false } = {}) {
+  if (!duringHelp) await running()
   if (me !== turn) return false
   if (FAST) { await new Promise(r => setTimeout(r, 12)); return me === turn }
   if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 400))])
@@ -40,7 +40,7 @@ export async function playBuffer(buf, { gain = 1, me = take() } = {}) {
 }
 export async function play(key, opt) {
   const me = take()
-  try { return await playBuffer(await load(where(key)), { ...opt, me }) } catch (e) { console.warn('소리 없음', key, e); return true }
+  try { return await playBuffer(await load(where(key)), { ...opt, me }) } catch (e) { window.dispatchEvent(new Event('shop-audio-error')); console.warn('소리 없음', key, e); return true }
 }
 
 const tone = (f, t, len, type = 'sine', vol = .16) => {

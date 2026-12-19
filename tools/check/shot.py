@@ -10,7 +10,7 @@ import re
 day, kid, step = sys.argv[1:4]
 wait = sys.argv[4] if len(sys.argv) > 4 else '3000'
 extra = sys.argv[5] if len(sys.argv) > 5 else ''
-ids = re.findall(r"\{ id: '(\w+)', name:", (ROOT / f'web/lessons/day{day}.js').read_text())
+ids = re.findall(r"\{ id: '(\w+)', name:", (ROOT / ('web/lessons/week2.js' if 7 <= int(day) <= 10 else f'web/lessons/day{day}.js')).read_text())
 B, png = server(), OUT / f'{day}-{kid}-{step}.png'
 js = ('const z=ms=>new Promise(r=>setTimeout(r,ms)), $$=s=>[...document.querySelectorAll(s)]; await z(1500); document.querySelector("[data-go]").click(); '
       f'await z({wait}); {extra}; '

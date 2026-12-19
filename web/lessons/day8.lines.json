@@ -1,0 +1,142 @@
+{
+  "t_hello": "day6",
+  "u_hello": [
+    "uni",
+    "새들이 모여들고 있어. 한 마리가 더 왔네!"
+  ],
+  "t_tracks": "day6",
+  "t_which_mouth": "day6",
+  "t_mouth_yes": "day6",
+  "t_mirror": [
+    "teacher",
+    "입을 조금만 벌리고 힘을 빼 봐. 짧게 소리를 내 보자."
+  ],
+  "t_write": "day6",
+  "t_move6": "day6",
+  "t_listen6": "day6",
+  "t_find6": "day6",
+  "t_card": "day6",
+  "u_end6": "day6",
+  "e_bear": "day6",
+  "e_elephant": "day6",
+  "e_it_bear": "day6",
+  "e_it_bird": "day6",
+  "e_it_elephant": "day6",
+  "s_what": "day6",
+  "s_card": "day6",
+  "t_break": "day1",
+  "t_detective": "day1",
+  "t_same": "day1",
+  "t_guess_ok": "day1",
+  "t_watch": "day1",
+  "t_mouth_again": "day1",
+  "t_repeat": "day1",
+  "t_compare": "day1",
+  "t_sort": "day1",
+  "t_sort_again": "day1",
+  "t_how": "day1",
+  "t_sort_end": "day1",
+  "t_water": "day1",
+  "t_book": "day1",
+  "t_shop": "day1",
+  "t_sorry1": "day1",
+  "t_choose": "day1",
+  "t_together": "day1",
+  "t_korean": "day1",
+  "t_recall": "day1",
+  "t_paint_next": "day1",
+  "u_whisper": "day1",
+  "u_yay1": "day1",
+  "u_yay2": "day1",
+  "u_yay3": "day1",
+  "u_end": "day1",
+  "e_point": "day1",
+  "e_sun": "day1",
+  "e_milk": "day1",
+  "e_stop": "day1",
+  "e_bye": "day1",
+  "s_bye": "day1",
+  "e_pink": "day2",
+  "e_purple": "day2",
+  "e_bird": "day3",
+  "e_here": "day3",
+  "e_thanks": "day3",
+  "t_my_mood": "day4",
+  "t_my_say": "day4",
+  "t_recall_jars": "day4",
+  "t_slip": "day4",
+  "t_slip_again": "day4",
+  "t_give": "day4",
+  "u_mood": "day4",
+  "e_im_happy": "day4",
+  "e_im_sad": "day4",
+  "e_im_angry": "day4",
+  "e_brown": "day4",
+  "s_sam_wow": "day4",
+  "s_sam_hello": "day5",
+  "e_jump": "day1",
+  "e_clap": "day1",
+  "e_yes": "day1",
+  "e_no": "day1",
+  "e_cat": "day2",
+  "e_fish": "day3",
+  "e_red_cat": "day3",
+  "e_blue_fish": "day3",
+  "e_black_bird": "day3",
+  "e_mat": "day4",
+  "e_sat": "day4",
+  "e_sam": "day5",
+  "t_read2": [
+    "teacher",
+    "가운데 글자만 바뀌었어. 이번에는 어떻게 읽을까?"
+  ],
+  "e_one": "day7",
+  "e_two": "day7",
+  "e_three": "day7",
+  "e_fan": "day7",
+  "s_pick0": [
+    "sam",
+    "I see three birds."
+  ],
+  "s_pick1": [
+    "sam",
+    "I see four birds."
+  ],
+  "s_pick2": [
+    "sam",
+    "I see five birds."
+  ],
+  "e_pat": "day7",
+  "s_count": [
+    "sam",
+    "How many birds?"
+  ],
+  "t_wait2": "day7",
+  "t_tiles": "day7",
+  "t_listen2": "day7",
+  "t_make2": "day7",
+  "t_move2": "day7",
+  "t_write2": "day7",
+  "t_count2": "day7",
+  "u_next2": "day7",
+  "e_four": [
+    "amy",
+    "Four."
+  ],
+  "e_five": [
+    "amy",
+    "Five."
+  ],
+  "e_sit": [
+    "amy",
+    "Sit."
+  ],
+  "e_in": [
+    "amy",
+    "In."
+  ],
+  "e_ink": [
+    "amy",
+    "Ink."
+  ]
+}

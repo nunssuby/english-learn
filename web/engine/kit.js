@@ -1,7 +1,7 @@
 import { VISITORS, teacher, pic, icon, coin, items as DECO, svgUrl } from '../art/art.js'
 import * as A from './audio.js'
 import { listen } from './mic.js'
-import { sleep, setPaused, isPaused } from './clock.js'
+import { sleep, setPaused, isPaused, running } from './clock.js'
 import { later, api, saved, hear, saveDrawing, drawingUrl } from './api.js'
 import { start, next } from './ladder.js'
 import { draw } from './draw.js'
@@ -95,12 +95,21 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
     k.quiet(); return c
   }
   // 다시 생각해 보는 고르기. 다른 것을 고르면 again의 말을 하고 또 고른다. 세 번째에는 답에 불이 들어온다.
+  k.observe = (area, target, result) => {
+    if (!state.id || again || !target) return
+    const step = window.__step
+    later(() => api('POST', 'observe', { day, step, area, target, result }))
+  }
   k.think = async (list, right, again, say, aside) => {
     for (let tries = 0; ; tries++) {
       k.clear()
       const [c, b] = await new Promise(ok => { if (aside) el.tray.append(h(aside)); k.cards(list, { onTap: (...x) => ok(x) }); if (tries > 1) list.find(x => x.id === right).el.classList.add('good'); k.tell(say) })
       k.quiet()
-      if (c.id === right) { A.sfx.good(); b.classList.add('good'); await k.sleep(320); return tries }
+      if (c.id === right) {
+        const task = day + ':' + window.__step
+        if (['1:jars','2:find','3:paint','4:hi','6:find'].includes(task) || (day >= 7 && window.__step === 'find'))
+          k.observe('듣기', right, tries ? '도움 뒤' : '혼자')
+        A.sfx.good(); b.classList.add('good'); await k.sleep(320); return tries }
       b.classList.add('wiggle'); await k.sleep(350); say = await again?.(c, tries)
     }
   }
@@ -150,12 +159,21 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
         if (kept) return give(kept)
         if (ms) idle(ms, stop.signal).then(() => { if (!stop.signal.aborted) give('silence') })
       }),
-      hear: async opt => {
+      hear: async function record(opt) {
         k.listening = true; ctl = {}; b.className = 'mic open'; el.uni.classList.add('listen'); A.sfx.mic()
         // 낱말 하나는 빨리 알아듣고, 긴 말은 조금 더 기다려 준다.
         const long = ['any', 'name', 'like', 'greenfish', 'browndog', 'happy', 'sad', 'angry', 'bear', 'bird', 'elephant', 'sam', 'mat', 'sat', 'order', 'here'].includes(opt.word)
+        k.interrupt = () => { if (ctl) { ctl.interrupted = ctl.stopped = true; ctl.end?.() } }
         const r = await listen({ ctl, quiet: opt.slow ? 2600 : long ? 850 : 600, max: opt.slow ? 28000 : 9000, onStart: () => b.className = 'mic on', onLevel: v => b.style.setProperty('--l', v.toFixed(2)) })
+        const interrupted = ctl.interrupted
+        k.interrupt = null
         ctl = null; k.listening = false; el.uni.classList.remove('listen')
+        if (interrupted && !off) {
+          await running()
+          b.className='mic ready'
+          const action=await new Promise(ok=>{give=v=>{give=null;ok(v)}})
+          return action==='press'?record(opt):{verdict:action}
+        }
         if (r.status === 'denied') k.micOff = true
         if (off) return { verdict: 'stopped' }
         b.className = 'mic busy'
@@ -206,6 +224,7 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
       })()
       k.tell([...first(), ...words])
     })
+    let spoken = '미확인', attempts = 0
     while (s.act !== 'done') {
       let ev
       if (s.act === 'choose') ev = await choose(['t_choose'])
@@ -215,11 +234,14 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
         else { ev = await turn(['t_together', model]); if (ev !== 'silence') await k.e(model) }
       } else {
         ev = await turn([...(s.act === 'sorry' ? ['t_sorry1'] : s.act === 'korean' ? ['t_korean'] : []), ...(s.act === 'hint' || s.act === 'korean' ? hint : [])])
+        if (ev === 'yes') spoken = s.rung ? '도움 뒤' : attempts ? '미확인' : '혼자'
+        attempts++
         if (ev === 'hand') { s = start({ hand: true }); continue }
       }
       s = next(s, ev)
     }
     k.quiet(); k.clear()
+    if (word && !['any','order'].includes(word)) k.observe(['sam','sat','mat','sit','pat','fan'].includes(word) ? '읽기' : '말하기', word, spoken)
     if (word && word !== 'any' && !again) later(() => api('POST', 'word', { word, level: s.level, day }))
     A.sfx.good(); return s.level
   }
@@ -238,6 +260,7 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
   k.draw = async opt => {
     const r = await draw({ draft: state.id && `${state.id}:${day}:${opt.kind}`, ...opt })
     k.quiet(); later(async () => { await saveDrawing(r.blob, opt.kind, day); r.forget() })
+    if (opt.kind === 'letter') k.observe('쓰기 연습', opt.letter || 'letter', '연습')
     return { ...r, url: URL.createObjectURL(r.blob) }
   }
   const find = kind => state.drawings.filter(d => d.kind === kind).at(-1)

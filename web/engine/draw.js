@@ -78,6 +78,9 @@ export async function draw({ title, colors, ratio = 4 / 3, base = null, guide = 
 }
 export const letterGuide = ch => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 700" width="1400" height="700"><g fill="none" stroke="#A89CD0" stroke-width="26" stroke-linecap="round" stroke-dasharray="1 44">${[230, 700, 1170].map(x => `<g transform="translate(${x} 350)">${ch}</g>`).join('')}</g><path d="M40 190H1360M40 510H1360" stroke="#D8DEFF" stroke-width="5"/></svg>`)
 export const LETTERS = {
+  f: '<path d="M105 -190Q-30 -265 -30 -110V150M-115 -65H90"/>',
+  i: '<path d="M0 -55V150M0 -155V-150"/>',
+  n: '<path d="M-125 -150V150M-125 -45C-125 -190 125 -190 125 -45V150"/>',
   p: '<path d="M-122 -148V285M-122 -12C-122 -203 130 -203 130 0C130 191 -122 191 -122 -12"/>',
   a: '<circle cx="-20" cy="0" r="150"/><path d="M130 -150V150"/>',
   s: '<path d="M105 -105C60 -175 -110 -170 -105 -80C-100 10 110 -20 110 75C110 170 -70 175 -115 100"/>',

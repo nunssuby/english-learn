@@ -1,3 +1,4 @@
+import { issues, slack, deliver } from './issues.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,7 +19,7 @@ const PAGE = { 'Content-Security-Policy': CSP, 'Referrer-Policy': 'strict-origin
 export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())
 
 // quick: 짧은 낱말은 듣는 폭을 줄여 빨리 알아듣는다(약 1.2초 → 0.7초).
-export async function whisper(wav, language, prompt, quick = false, url = 'http://127.0.0.1:8791/inference') {
+export async function whisper(wav, language, prompt, quick = false, url = process.env.WHISPER_URL || 'http://127.0.0.1:8791/inference') {
   const f = new FormData()
   f.set('file', new Blob([wav], { type: 'audio/wav' }), 'a.wav')
   for (const [k, v] of Object.entries({ language, prompt, response_format: 'json', temperature: '0', ...(quick ? { audio_ctx: '1024', temperature_inc: '0' } : {}) })) f.set(k, v)
@@ -35,7 +36,13 @@ export const stamp = (re = /\.(js|css)$/) => {
   return crypto.createHash('sha1').update(list.map(f => f + fs.statSync(path.join(WEB, f)).mtimeMs).join()).digest('hex').slice(0, 10)
 }
 
-export function createServer({ dataDir, hear = whisper }) {
+export function createServer({ dataDir, hear = whisper, notify = slack, requireExisting = false }) {
+  if (requireExisting) {
+    const ready = file => fs.existsSync(file) && JSON.parse(fs.readFileSync(file,'utf8'))
+    const account = ready(path.join(dataDir,'state.json'))
+    if (!account?.pin || !account.secret || !KIDS.every(k=>ready(path.join(dataDir,'kids',k,'state.json'))?.id))
+      throw Error('기존 가족 기록 확인 필요')
+  }
   const auth = new Auth(dataDir), stores = Object.fromEntries(KIDS.map(k => [k, new Store(path.join(dataDir, 'kids', k))]))
   const parents = new Map()
   // 밖에서 온 시도와 Mac mini에서 직접 한 시도를 따로 센다. 밖에서 누가 마구 틀려도 집에서는 열 수 있다.
@@ -175,7 +182,22 @@ export function createServer({ dataDir, hear = whisper }) {
     },
   }
   const day = (store, n) => store.s.days[n] ??= { step: 0, steps: {}, stamps: [], marks: [], started: today() }
+  const reports = issues({send,body,hear,notify,pick:b=>pick(b)})
   const childApi = {
+    'POST observe': async (req,res,url,store) => {
+      const b=JSON.parse(await body(req,2000))
+      if (!Number.isInteger(b.day) || b.day<1 || !/^[a-z0-9_-]{1,40}$/i.test(b.step)
+        || !/^[a-z0-9_-]{1,40}$/i.test(b.target) || !['듣기','말하기','읽기','쓰기 연습'].includes(b.area)
+        || !['혼자','도움 뒤','미확인','연습'].includes(b.result)) return send(res,400,{error:'observation'})
+      const rows=store.s.observations ??= []
+      if (!b.again && !rows.some(x=>['day','step','area','target'].every(key=>x[key]===b[key]))) {
+        const {day,step,area,target,result}=b
+        rows.push({day,step,area,target,result,date:today()}); store.save()
+      }
+      send(res,200,{ok:true})
+    },
+    'POST issue': reports.add,
+    'POST explain': reports.explain,
     'GET state': (req, res, url, store) => { const { id, days, coins, items, words, drawings } = store.s; send(res, 200, { id, days, coins, items, words, drawings, today: today() }) },
     // 아이가 앨범에 남긴 자기 목소리를 다시 듣는다. 가장 나중에 남긴 것을 준다.
     'GET kept': (req, res, url, store) => {
@@ -240,6 +262,14 @@ export function createServer({ dataDir, hear = whisper }) {
   }
   const pick = b => stores[KIDS.includes(b.kid) ? b.kid : '-']
   const parentApi = {
+    'POST memo': async (req,res) => {
+      const b=JSON.parse(await body(req,3000)), store=pick(b)
+      if (!store || !Number.isInteger(b.day) || !['먼저 사용','질문 뒤','함께 연습'].includes(b.kind)
+        || typeof b.text!=='string' || !b.text.trim()) return send(res,400,{error:'관찰 내용을 적어 주세요.'})
+      ;(store.s.memos ??= []).push({day:b.day,text:b.text.trim().slice(0,300),kind:b.kind,date:today()})
+      store.save(); send(res,200,{ok:true})
+    },
+    'POST resolve': reports.resolve,
     'GET parent': (req, res) => send(res, 200, { today: today(), guest: auth.s.guest, kids: Object.fromEntries(KIDS.map(k => [k, { ...stores[k].s, hasPin: !!auth.s.kids[k] }])) }),
     'POST fix': async (req, res) => {
       const b = JSON.parse(await body(req, 2000)), store = pick(b), row = store?.s.heard.find(x => x.id === b.id)
@@ -256,7 +286,15 @@ export function createServer({ dataDir, hear = whisper }) {
     },
   }
 
-  return http.createServer(async (req, res) => {
+  const maintenance = () => {
+    for (const store of Object.values(stores)) for (const row of store.s.issues || []) {
+      if (row.pending && (!row.retryAt || row.retryAt <= Date.now())) deliver(store,row,notify).catch(()=>{})
+      if (row.closedAt && Date.now()-row.closedAt > 30*86400000 && (row.events.length || row.text)) {
+        row.text=''; row.events=[]; store.save()
+      }
+    }
+  }
+  const server = http.createServer(async (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow')
     // 밖에서 http로 열면 https로 넘긴다. PIN이 암호화 없이 오가지 않게 하고, 마이크도 https에서만 켜진다.
     if (req.headers['x-forwarded-proto'] === 'http') {
@@ -287,7 +325,8 @@ export function createServer({ dataDir, hear = whisper }) {
       // Mac은 /Audio도 /audio로 열어 주므로 디스크에 적힌 진짜 경로로 판단한다.
       let real; try { real = fs.realpathSync.native(full) } catch { return send(res, 404, { error: 'not found' }) }
       const voice = /^(audio|lessons\/.*\.json$)/.test(path.relative(WEB, real))
-      if (voice && !family(req) && !guest(req)) return send(res, 401, { error: 'login' })
+      const sample = /^(?:lessons\/day1(?:\.dragon)?\.lines\.json|audio\/day1(?:\.dragon)?\/\w+\.mp3)$/.test(path.relative(WEB, real))
+      if (voice && !family(req) && !(sample && guest(req))) return send(res, 401, { error: 'login' })
       if (real.endsWith('.html')) {
         const html = fs.readFileSync(real, 'utf8').replace(/(src|href)="\/([\w-]+\.(?:js|css))"/g, `$1="/v/${stamp()}/$2"`).replace('<html ', `<html data-voice="${stamp(/\.mp3$/)}" `)
         res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'private, no-store', ...PAGE, 'Content-Length': Buffer.byteLength(html) })
@@ -299,6 +338,10 @@ export function createServer({ dataDir, hear = whisper }) {
       if (!(e instanceof SyntaxError) && e.code !== 413) console.error(e)
     }
   })
+  const timer = setInterval(maintenance,60000)
+  timer.unref()
+  server.once('close',()=>clearInterval(timer))
+  return server
 }
 
 async function startWhisper() {
@@ -313,6 +356,6 @@ async function startWhisper() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = +process.env.PORT || 8787
-  await startWhisper()
-  createServer({ dataDir: process.env.DATA_DIR || path.join(ROOT, 'data') }).listen(port, '127.0.0.1', () => console.log(`유니콘 그림 가게 준비 완료 http://localhost:${port}`))
+  if (!process.env.WHISPER_URL) await startWhisper()
+  createServer({ requireExisting: process.env.SHOP_REQUIRE_EXISTING === '1', dataDir: process.env.DATA_DIR || path.join(ROOT, 'data') }).listen(port, process.env.SHOP_HOST || '127.0.0.1', () => console.log(`유니콘 그림 가게 준비 완료 http://localhost:${port}`))
 }

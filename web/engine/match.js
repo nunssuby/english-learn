@@ -1,6 +1,16 @@
 // 무슨 말을 했는지만 본다. 발음을 평가하지 않는다.
 // say: 영어 답, near: 인식기가 자주 잘못 적는 말, sound: 한글로 적힌 영어, ko: 한국어 뜻
 export const WORDS = {
+  fan: { say: ['fan'], near: [], sound: ['팬'], ko: ['부채'], whole: true },
+  sit: { say: ['sit'], near: [], sound: ['싯'], ko: ['앉다'], whole: true },
+  pat: { say: ['pat'], near: [], sound: ['팻'], ko: ['고양이'], whole: true },
+  small: { say: ['small'], near: [], sound: ['스몰'], ko: ['작은'], whole: true },
+  big: { say: ['big'], near: [], sound: ['빅'], ko: ['큰'], whole: true },
+  five: { say: ['five'], near: ['5'], sound: ['파이브'], ko: ['다섯'], whole: true },
+  four: { say: ['four'], near: ['4'], sound: ['포'], ko: ['넷'], whole: true },
+  three: { say: ['three'], near: ['3'], sound: ['쓰리'], ko: ['셋'], whole: true },
+  two: { say: ['two'], near: ['2'], sound: ['투'], ko: ['둘'], whole: true },
+  one: { say: ['one'], near: ['1'], sound: ['원'], ko: ['하나'], whole: true },
   red: { say: ['red'], near: ['read', 'led', 'rad', 'wred', 'lady', 'ready', 'let', 'late', 'led it', 'roll'], sound: ['레드', '롤', '래드', '레디', '레티', '렛'], ko: ['빨강', '빨간', '빨갛'] },
   blue: { say: ['blue'], near: ['blew', 'bloo', 'brew', 'blu', 'clue', 'glue', 'flu', 'flew', 'bleu'], sound: ['블루', '불루', '클루', '글루', '플루'], ko: ['파랑', '파란', '파랗'] },
   yellow: { say: ['yellow'], near: ['yello', 'yelo', 'yell'], sound: ['옐로', '엘로우', '옐루'], ko: ['노랑', '노란', '노랗'] },

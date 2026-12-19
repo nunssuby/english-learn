@@ -1,3 +1,4 @@
+import { installHelp } from './engine/help.js'
 import './engine/tap.js'
 import { makeKit, $, h } from './engine/kit.js'
 import { api, later, saved, pending, saveDrawing, drawingUrl, useLocal } from './engine/api.js'
@@ -100,6 +101,7 @@ async function lesson(n, state, from, again) {
   k.buy = async (item, price) => { await saved(5000); try { const r = await api('POST', 'buy', { item, price }); k.setCoins(r.coins); state.items = r.items; return true } catch { return false } }
   // 거울이 안 보일 때 까닭을 찾으려고 카메라 상태를 숫자로만 남긴다. 게스트는 남기지 않는다.
   k.report = who === 'guest' ? () => {} : r => api('POST', 'camera', { who, pet: pet.id, day: n, ...r }).catch(() => {})
+  const removeHelp = who === 'child' ? installHelp(k, !!again) : null
   window.__kit = k
   if (who === 'preview') previewBar(n, first)
   k.dress(); if (again) { if (steps[0] !== L.steps[0]) k.uniIn() } else if (from === undefined && first) { k.uniIn(); k.corner(L.steps[first]?.corner ?? 4); k.tell(['t_break']); await k.button('계속할래요') } else if (first) k.uniIn()
@@ -117,7 +119,7 @@ async function lesson(n, state, from, again) {
     if (nextCorner !== undefined && nextCorner !== s.corner) { k.clear(); if (await k.buttons([['go', '다음으로 가기'], ['rest', '잠깐 쉬기', 'plain']]) === 'rest') { k.pause(); await k.sleep(50) } }
   }
   if (again) later(() => api('POST', 'step', { day: n, again: true }))
-  k.close(); await saved(8000); main.replaceChildren(); main.className = ''; $('.preview')?.remove(); window.__step = 'closed'; home(n, !!again)
+  removeHelp?.(); k.close(); await saved(8000); main.replaceChildren(); main.className = ''; $('.preview')?.remove(); window.__step = 'closed'; home(n, !!again)
 }
 
 function previewBar(n, step) {
@@ -143,12 +145,13 @@ async function freeDraw(state) {
 async function open(b, alert, n, state, from, again) {
   b.disabled = true; A.wake(); A.sfx.bell()
   try { await prepare(n) } catch { alert('수업을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); b.disabled = false; return }
-  gone(); lesson(n, state, from, again)
+  removeHomeHelp?.(); gone(); lesson(n, state, from, again)
 }
 const myPet = state => { const d = state.drawings.filter(x => x.kind === 'pet').at(-1); return d ? drawingUrl(d) : svgUrl(pet.art) }
 
 /* 아이의 첫 화면. 친구를 타고 징검다리를 건너 무지개까지 간다. 돌 하나가 한 회차다.
    ended: 방금 마친 회차, again: 다시 하기였는지 */
+let removeHomeHelp
 async function trail(state, ended, again, page) {
   const ns = Object.keys(LESSONS).map(Number), last = Math.max(...ns), next = ns.find(x => !state.days[x]?.done), now = next ?? last, d = state.days[now]
   const current = weekOf(now), week = page ?? weekOf(ended || now)
@@ -168,6 +171,8 @@ async function trail(state, ended, again, page) {
   const c = cover(`<div class="river"><div class="far">${DECO.rainbow}</div><div class="water"></div><div class="bank"></div>${stones}<div class="ride"><div><span>${rider}</span><img alt="${pet.name}을 타고 있어요" src="${myPet(state)}"></div></div></div>
     <div class="top">${nav}<h1>${title}</h1><p aria-live="polite">${note}</p></div>
     <div class="row">${week < current ? `<button class="btn" data-current>이번 주로 가기</button>` : next ? `<button class="btn" data-go>${d?.step ? '이어서 하기' : `${next}회차 시작하기`}</button>` : ''}<button class="btn plain" data-album>앨범 보기</button><button class="btn plain" data-free>자유롭게 그리기</button><button class="btn plain" data-back>다른 가게로</button></div>`, 'trail')
+  removeHomeHelp?.()
+  removeHomeHelp = installHelp({day:now,root:$('.weeks',c),scene:()=>document.querySelector('.draw')?'drawing':document.querySelector('.album')?'album':'home'},false)
   const say = t => $('.top p', c).textContent = t, ride = $('.ride', c), put = n => { [ride.style.left, ride.style.top] = spotOf(n).map(v => v + '%') }
   // 돌 하나씩 폴짝폴짝 건너간다. 되돌아갈 때는 뒤를 본다.
   let at = ended || (week === current ? now : firstOf(week + 1) - 1), busy = false; put(at)
@@ -196,7 +201,7 @@ async function trail(state, ended, again, page) {
   }
   if (next && week === current) $('[data-go]', c).onclick = e => start(e.currentTarget)
   $('[data-album]', c).onclick = () => album(state)
-  $('[data-back]', c).onclick = async () => { await api('POST', 'leave', {}).catch(() => {}); session.kid = null; front() }
+  $('[data-back]', c).onclick = async () => { removeHomeHelp?.(); await api('POST', 'leave', {}).catch(() => {}); session.kid = null; front() }
   $('[data-free]', c).onclick = async () => { await freeDraw(state); gone(); home() }
   if (ended && !again && next === ended + 1) {
     busy = true
