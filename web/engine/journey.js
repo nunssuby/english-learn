@@ -3,6 +3,9 @@ import {api,pending,drawingUrl,saveDrawing} from './api.js'
 import {draw} from './draw.js'
 
 export const goals={rainbow:'무지개 다리',rocket:'별빛 로켓',treasure:'보물섬'}
+export const finishNote=j=>j.ending
+  ? goals[j.ending.goal]+' 완성! 20번 돌에서 ‘전시회’를 누르면 내 그림책을 다시 볼 수 있어요.'
+  : '다음 수업을 만들고 있어요. 노란 돌을 누르면 다시 할 수 있어요.'
 export const icons={rainbow:'🌈',rocket:'🚀',treasure:'🏝️'}
 const places=['🏠 그림 가게','🐾 동물 거리','🧺 소풍 숲','☁️ 구름 전시장']
 export const place=j=>places[j.world-1]

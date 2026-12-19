@@ -8,6 +8,8 @@ export function growth(rows,day) {
     const gap=(Date.parse(x.date)-Date.parse(previous.date))/86400000
     return gap>=3 && gap<=7
   })
-  const changed=now.filter(x=>x.area==='듣기' && ((day===10 && x.step==='find' && ['blue_fish','black_bird'].includes(x.target)) || (day>=11 && day<=15 && x.step==='change')))
+  const changed=now.filter(x=>x.area==='듣기' && ((day===10 && x.step==='find' && ['blue_fish','black_bird'].includes(x.target)) || (day>=11 && day<=20 && x.step==='change')))
   return {later,changed}
 }
+
+export const areaOf=row=>row.day===20 && row.step==='sort' && row.area==='듣기' ? '첫소리와 글자' : row.area

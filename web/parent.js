@@ -1,6 +1,6 @@
 import {passkey} from './engine/passkeys.js'
 import {mark,goals} from './engine/journey.js'
-import { growth } from './engine/growth.js'
+import { growth, areaOf } from './engine/growth.js'
 import { api } from './engine/api.js'
 import { PETS } from './art/art.js'
 import L from './lessons/index.js'
@@ -8,10 +8,11 @@ import { dueAt, metAt } from './engine/review.js'
 const main = document.querySelector('main')
 const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text }, props)
 const KO = {
+  sun: 'sun 해', bus: 'bus 버스', bed: 'bed 침대', hat: 'hat 모자', cup: 'cup 컵', bag: 'bag 가방', dress: 'dress 원피스', shirt: 'shirt 셔츠', shoes: 'shoes 신발', park: 'park 공원', house: 'house 집', school: 'school 학교',
   apple: 'apple 사과', banana: 'banana 바나나', milk: 'milk 우유', juice: 'juice 주스', dad: 'dad 아빠', mom: 'mom 엄마', baby: 'baby 아기', nose: 'nose 코', head: 'head 머리', ears: 'ears 귀', pot: 'pot 냄비', dot: 'dot 점', cap: 'cap 모자', pig: 'pig 돼지',
   one:'one 하나', two:'two 둘', three:'three 셋', four:'four 넷', five:'five 다섯', big:'big 큰', small:'small 작은', pat:'Pat 이름표', sit:'sit 앉다', fan:'fan 부채', bear: 'bear 곰', elephant: 'elephant 코끼리', red: 'red 빨강', blue: 'blue 파랑', yellow: 'yellow 노랑', hello: 'hello 인사', bye: 'goodbye 인사', yes: 'yes', no: 'no', name: "I'm ___. 이름 말하기", green: 'green 초록', pink: 'pink 분홍', purple: 'purple 보라', cat: 'cat 고양이', like: 'I like ___. 좋아하는 것 말하기', black: 'black 검정', white: 'white 하양', orange: 'orange 주황', dog: 'dog 강아지', fish: 'fish 물고기', bird: 'bird 새', here: 'Here you are. 건네주며 하는 말', thanks: 'Thank you! 고맙다는 말', happy: "I'm happy. 기분 좋아요", sad: "I'm sad. 슬퍼요", angry: "I'm angry. 화났어요", brown: 'brown 갈색', mat: 'mat 혼자 읽기', sat: 'sat 혼자 읽기', sam: 'Sam 이름표 혼자 읽기', browndog: 'A brown dog. 색깔과 동물 함께 말하기', greenfish: 'A green fish. 색깔과 동물 함께 말하기' }
 const HOW = ['혼자 말했어요', '힌트를 듣고 말했어요', '골라서 답했어요', '같이 말했어요']
-const MOOD = { happy: '기분 좋음', sad: '슬픔', angry: '화남' }, KIND = { pet: '색칠한 친구', name: '이름표', sign: '간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드', picnic:'소풍 그림', poster:'가족 소개 포스터' }
+const MOOD = { happy: '기분 좋음', sad: '슬픔', angry: '화남' }, KIND = { pet: '색칠한 친구', name: '이름표', sign: '간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드', picnic:'소풍 그림', poster:'가족 소개 포스터', exhibit:'구름 전시회 작품' }
 let session=await api("GET","session"), token, tab = 'unicorn', seen = {}
 const head = () => ({ 'x-parent': token })
 
@@ -123,15 +124,15 @@ function record(kid, s) {
   out.push(el('h2', n + '회차 · 스스로 해 본 영어'),
     el('p','말하기와 읽기는 기계가 들은 결과예요. 손으로 답하거나 인식이 불확실하면 미확인으로 두고 비율에서 빼요. 다시 하기는 세지 않아요.'))
   const rows = s.observations || []
-  for (const area of ['듣기','말하기','읽기','쓰기 연습']) {
-    const group = rows.filter(x=>x.day===n && x.area===area)
+  for (const area of ['듣기','첫소리와 글자','말하기','읽기','쓰기 연습']) {
+    const group = rows.filter(x=>x.day===n && areaOf(x)===area)
     if (!group.length) continue
     const count = r => group.filter(x=>x.result===r).length
     const solo = count('혼자'), helped = count('도움 뒤')
     const score = solo + helped ? '첫 시도 '+solo+'/'+(solo+helped)+' · 도움 뒤 '+helped : '판단 보류'
     out.push(el('h3',area+' · '+(area==='쓰기 연습'?group.length+'번 연습':score+' · 미확인 '+count('미확인'))))
     for (const x of group) {
-      const prev = rows.filter(y=>y.day<n && y.date<x.date && y.area===area && y.target===x.target && y.step===x.step).at(-1)
+      const prev = rows.filter(y=>y.day<n && y.date<x.date && areaOf(y)===area && y.target===x.target && y.step===x.step).at(-1)
       out.push(el('p',x.target+' · '+(prev ? prev.day+'회차 '+prev.result+' → ' : '')+x.result+' ('+(L[n].steps.find(v=>v.id===x.step)?.name||x.step)+')'))
     }
   }

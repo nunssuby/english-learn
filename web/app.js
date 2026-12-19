@@ -1,4 +1,4 @@
-import {travel,mark,place,goals,icons,badge} from './engine/journey.js'
+import {travel,mark,place,goals,icons,badge,finishNote} from './engine/journey.js'
 import { installHelp } from './engine/help.js'
 import './engine/tap.js'
 import { makeKit, $, h } from './engine/kit.js'
@@ -132,7 +132,7 @@ function previewBar(n, step) {
 }
 
 function album(state) {
-  const names = { pet: '내 ' + pet.name, name: pet.name + ' 이름표', sign: '가게 간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드', picnic:'소풍 그림', poster:'가족 소개 포스터' }
+  const names = { pet: '내 ' + pet.name, name: pet.name + ' 이름표', sign: '가게 간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드', picnic:'소풍 그림', poster:'가족 소개 포스터', exhibit:'구름 전시회 작품' }
   const a = h('<section class="album" aria-label="앨범"><div class="top"><h1>내 앨범</h1><button class="btn">닫기</button></div><div class="grid"></div></section>')
   for (const d of [...state.drawings].reverse()) {
     const owner=PETS[d.friend]||pet
@@ -174,7 +174,7 @@ async function trail(state, ended, again, page) {
     return `<button class="stone ${kind}" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="${n}회차${done ? ', 다시 하기' : ''}">${stone(fill)}<b>${n}회차</b>${done ? `<i aria-hidden="true">${flower.repeat(Math.min(state.days[n].again || 0, 5))}</i>` : ''}</button>`
   }).join('')
   const title = ended && again ? '다시 해도 재미있었나요?' : ended ? `${ended}회차를 마쳤어요!` : place(j)+' · '+goals[j.goal]
-  const note = week < current ? '노란 돌을 누르면 다시 할 수 있어요.' : next ? `${ended && !again ? '다음은 ' : ''}${next}회차, ${LESSONS[next].title}${!ended && week > 1 && next === firstOf(week) ? ' 지난 수업은 ‘지난주’를 눌러 봐요.' : !ended && next > firstOf(week) ? ' 노란 돌을 누르면 다시 할 수 있어요.' : ''}` : '다음 수업을 만들고 있어요. 노란 돌을 누르면 다시 할 수 있어요.'
+  const note = week < current ? '노란 돌을 누르면 다시 할 수 있어요.' : next ? `${ended && !again ? '다음은 ' : ''}${next}회차, ${LESSONS[next].title}${!ended && week > 1 && next === firstOf(week) ? ' 지난 수업은 ‘지난주’를 눌러 봐요.' : !ended && next > firstOf(week) ? ' 노란 돌을 누르면 다시 할 수 있어요.' : ''}` : finishNote(j)
   if (next) prepare(next).catch(() => {})
   const c = cover(`<div class="river" data-world="${j.world}"><div class="far ${j.goal==='rainbow'?'':'dream'}">${j.goal==='rainbow'?DECO.rainbow:icons[j.goal]}</div><div class="water"></div><div class="bank"></div>${stones}<div class="ride"><div><span>${rider}</span><img alt="${pet.name}${pet.id==='rabbit'?'를':'을'} 타고 있어요" src="${myPet(state)}"></div></div></div>
     <div class="top">${nav}<h1>${title}</h1><p aria-live="polite">${note}</p></div>

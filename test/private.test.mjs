@@ -88,7 +88,8 @@ test('가상 보안 키로 등록·재인증하고 승인한 자녀만 열고 �
   }
   const final=await (await call('state',null,child)).json()
   assert.equal(final.journey.level,4)
-  assert.deepEqual(final.journey.pages,[5,10,15])
+  assert.equal(final.journey.ending?.goal,'rocket')
+  assert.deepEqual(final.journey.pages,[5,10,15,20])
   assert.equal(final.coins,Object.values(lessons).flatMap(x=>x.steps).reduce((n,x)=>n+(x.coins||0),0))
   await call('leave',{},child)
   assert.equal((await call('state',null,child)).status,401)

@@ -1,0 +1,183 @@
+{
+  "t_break": "day1",
+  "t_detective": "day1",
+  "t_same": "day1",
+  "t_guess_ok": "day1",
+  "t_watch": "day1",
+  "t_mouth_again": "day1",
+  "t_repeat": "day1",
+  "t_compare": "day1",
+  "t_sort": "day1",
+  "t_sort_again": "day1",
+  "t_how": "day1",
+  "t_sort_end": "day1",
+  "t_water": "day1",
+  "t_book": "day1",
+  "t_shop": "day1",
+  "t_sorry1": "day1",
+  "t_choose": "day1",
+  "t_together": "day1",
+  "t_korean": "day1",
+  "t_recall": "day1",
+  "t_paint_next": "day1",
+  "u_whisper": "day1",
+  "u_yay1": "day1",
+  "u_yay2": "day1",
+  "u_yay3": "day1",
+  "e_sun": "day1",
+  "e_milk": "day1",
+  "e_stop": "day1",
+  "s_bye": "day1",
+  "e_bird": "day3",
+  "e_here": "day3",
+  "e_thanks": "day3",
+  "t_my_mood": "day4",
+  "t_my_say": "day4",
+  "t_give": "day4",
+  "u_mood": "day1",
+  "e_im_happy": "day4",
+  "e_im_sad": "day4",
+  "e_im_angry": "day4",
+  "s_sam_wow": "day2",
+  "s_sam_hello": "day5",
+  "e_jump": "day1",
+  "e_clap": "day1",
+  "e_yes": "day1",
+  "e_no": "day1",
+  "e_cat": "day2",
+  "e_fish": "day3",
+  "e_dog": "day1",
+  "e_mat": "day4",
+  "e_sat": "day4",
+  "e_sam": "day5",
+  "e_pat": "day7",
+  "e_sit": "day8",
+  "e_bear": "day6",
+  "e_apple": "day1",
+  "e_nose": "day9",
+  "e_point": "day1",
+  "t_wait2": "day7",
+  "t_tiles": "day7",
+  "t_listen2": "day7",
+  "t_write2": "day7",
+  "s_what": "day6",
+  "t_glass": "day11",
+  "t_action": "day11",
+  "t_picnic": "day11",
+  "t_own": "day11",
+  "t_switch": "day11",
+  "t_show": "day11",
+  "t_after": "day11",
+  "e_act0": "day11",
+  "e_act1": "day11",
+  "e_act2": "day11",
+  "e_act3": "day11",
+  "e_act4": "day11",
+  "e_act5": "day11",
+  "e_octopus": "day11",
+  "e_ox": "day11",
+  "e_otter": "day11",
+  "e_banana": "day11",
+  "e_pot": "day11",
+  "e_cup": "day13",
+  "e_cap": "day13",
+  "e_pig": "day14",
+  "e_dot": "day12",
+  "e_elephant": "day6",
+  "e_head": "day14",
+  "e_ears": "day14",
+  "e_two": "day7",
+  "e_three": "day7",
+  "e_five": "day8",
+  "e_up": "day16",
+  "e_umbrella": "day16",
+  "e_under": "day16",
+  "e_hat": "day16",
+  "e_dress": "day16",
+  "e_shirt": "day16",
+  "e_bus": "day17",
+  "e_bag": "day17",
+  "e_shoes": "day17",
+  "e_egg": "day18",
+  "e_end": "day18",
+  "e_park": "day18",
+  "e_house": "day18",
+  "e_school": "day18",
+  "s_find0": [
+    "sam",
+    "A cat, please."
+  ],
+  "s_find1": [
+    "sam",
+    "A dog, please."
+  ],
+  "s_find2": [
+    "sam",
+    "A pig, please."
+  ],
+  "s_change": [
+    "sam",
+    "I want a dog."
+  ],
+  "s_question": [
+    "sam",
+    "How much is it?"
+  ],
+  "t_poster": [
+    "teacher",
+    "전시할 동물 한 마리를 그려 줘. 오늘은 모두 놀이 동전 다섯 개야."
+  ],
+  "e_price": [
+    "amy",
+    "It's five."
+  ],
+  "t_book_open": [
+    "teacher",
+    "우리 그림책을 한 쪽씩 넘겨 보자. 영어로 같이 읽어도 좋아."
+  ],
+  "e_page0": [
+    "amy",
+    "My picture book."
+  ],
+  "e_page1": [
+    "amy",
+    "This is my shop."
+  ],
+  "e_page2": [
+    "amy",
+    "I like animals."
+  ],
+  "e_page3": [
+    "amy",
+    "I like picnics."
+  ],
+  "e_page4": [
+    "amy",
+    "Look at my picture!"
+  ],
+  "e_page5": [
+    "amy",
+    "We did it!"
+  ],
+  "u_hello": [
+    "uni",
+    "우리 그림 전시회가 열렸어! 그림책을 펼쳐 보자!"
+  ],
+  "u_farewell": [
+    "uni",
+    "우리 함께 해냈어! 좋아하는 그림을 가족에게 소개해 봐."
+  ],
+  "e_bed": "day18",
+  "t_mix": [
+    "teacher",
+    "소리를 잘 들어 봐. 맨 앞 소리에 어울리는 글자를 골라 줘."
+  ],
+  "t_pick_letter": [
+    "teacher",
+    "한 번 더 써 보고 싶은 글자를 골라 봐."
+  ],
+  "t_letters": [
+    "teacher",
+    "글자 짝을 눌러 봐. 그 글자로 시작하는 말이 들릴 거야."
+  ]
+}

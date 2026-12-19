@@ -5,12 +5,15 @@
 사진은 build/check/ 에 생긴다.
 """
 from common import *
-import re
 
 day, kid, step = sys.argv[1:4]
 wait = sys.argv[4] if len(sys.argv) > 4 else '3000'
 extra = sys.argv[5] if len(sys.argv) > 5 else ''
-ids = re.findall(r"\{ id: '(\w+)', name:", (ROOT / ('web/lessons/week3.js' if 11<=int(day)<=15 else 'web/lessons/week2.js' if 7 <= int(day) <= 10 else f'web/lessons/day{day}.js')).read_text())
+# 실제 조립된 수업을 조회해야 회차마다 다른 단계도 찾을 수 있다.
+ids = json.loads(subprocess.check_output([
+    'node', '--input-type=module', '-e',
+    'import lessons from "./web/lessons/index.js"; console.log(JSON.stringify(lessons[Number(process.argv[1])].steps.map(s=>s.id)))',
+    str(int(day))], cwd=ROOT))
 B, png = server(), OUT / f'{day}-{kid}-{step}.png'
 js = ('const z=ms=>new Promise(r=>setTimeout(r,ms)), $$=s=>[...document.querySelectorAll(s)]; await z(1500); document.querySelector("[data-go]").click(); '
       f'await z({wait}); {extra}; '

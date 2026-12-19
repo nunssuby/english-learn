@@ -1,6 +1,18 @@
 // 무슨 말을 했는지만 본다. 발음을 평가하지 않는다.
 // say: 영어 답, near: 인식기가 자주 잘못 적는 말, sound: 한글로 적힌 영어, ko: 한국어 뜻
 export const WORDS = {
+  sun: { say: ['sun'], near: [], sound: ['썬'], ko: ['해'], whole: true },
+  bus: { say: ['bus'], near: [], sound: [], ko: ['버스'], whole: true },
+  bed: { say: ['bed'], near: [], sound: ['베드'], ko: ['침대'], whole: true },
+  hat: { say: ['hat'], near: [], sound: ['햇'], ko: ['모자'], whole: true },
+  cup: { say: ['cup'], near: [], sound: [], ko: ['컵'], whole: true },
+  bag: { say: ['bag'], near: [], sound: ['백'], ko: ['가방'], whole: true },
+  dress: { say: ['dress'], near: [], sound: ['드레스'], ko: ['원피스'], whole: true },
+  shirt: { say: ['shirt'], near: [], sound: [], ko: ['셔츠'], whole: true },
+  shoes: { say: ['shoes'], near: [], sound: ['슈즈'], ko: ['신발'], whole: true },
+  park: { say: ['park'], near: [], sound: ['파크'], ko: ['공원'], whole: true },
+  house: { say: ['house'], near: [], sound: ['하우스'], ko: ['집'], whole: true },
+  school: { say: ['school'], near: [], sound: ['스쿨'], ko: ['학교'], whole: true },
   apple: { say: ['apple'], near: [], sound: ['애플'], ko: ['사과'], whole: true },
   banana: { say: ['banana'], near: [], sound: ['버내너'], ko: ['바나나'], whole: true },
   milk: { say: ['milk'], near: [], sound: ['밀크'], ko: ['우유'], whole: true },
