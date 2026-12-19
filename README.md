@@ -36,10 +36,16 @@ macOS에서 /opt/homebrew/bin/whisper-server가 설치되어 있으면 WHISPER_M
 별도 음성 서버를 쓰면 WHISPER_URL에 내부 서버의 /inference 주소를 지정합니다. 운영 환경에서 SHOP_REQUIRE_EXISTING=1을 설정하면 가족 기록 폴더가 비어 있을 때 시작하지 않습니다.
 Slack 알림은 기본으로 꺼져 있습니다. 필요하면 서버만 읽을 수 있고 저장소 밖에 있는 웹훅 주소 파일을 SHOP_SLACK_WEBHOOK_FILE로 지정합니다. 알림에는 접수 번호만 담습니다.
 
+### 음성 인식 장애 알림
+
+선택 사항인 `node server/voice-watch.mjs`는 음성 인식 기기와 분리된 서버에서 실행합니다. WHISPER_URL과 SHOP_SLACK_WEBHOOK_FILE 외에 WATCH_WAV에는 영어 one을 말하는 짧은 시험용 WAV 경로를, WATCH_STATE에는 쓰기 가능한 전용 JSON 파일 경로를 지정합니다. 한 번에 감시 프로세스 하나만 실행합니다.
+
+1분마다 시험 단어를 인식시키고 실패하면 15초 뒤 다시 확인합니다. 두 번 연속 실패할 때와 복구할 때 Slack에 알립니다. 수업 녹음이나 아이 기록은 사용하지 않습니다. 감시 서버 자체가 꺼지면 알림도 멈춥니다.
+
 ## 시험
 
 ```sh
-node --test test/logic.test.mjs test/family.test.mjs test/week2.test.mjs
+node --test test/logic.test.mjs test/family.test.mjs test/week2.test.mjs test/voice-watch.test.mjs
 # 대본에 맞는 모든 MP3를 준비한 뒤
 npm test
 ```

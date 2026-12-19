@@ -2,12 +2,16 @@ import fs from 'node:fs'
 import crypto from 'node:crypto'
 
 export async function slack(id, env = process.env, post = fetch) {
+  return sendSlack('그림 가게 도움 요청 #'+id,env,post)
+}
+
+export async function sendSlack(text, env = process.env, post = fetch) {
   const file = env.SHOP_SLACK_WEBHOOK_FILE
   const url = file ? fs.readFileSync(file,'utf8').trim() : env.SHOP_SLACK_WEBHOOK
   if (!url) return
   if (new URL(url).origin !== 'https://hooks.slack.com') throw Error('invalid webhook')
   const r = await post(url, { method:'POST', redirect:'error', signal:AbortSignal.timeout(5000),
-    headers:{'content-type':'application/json'}, body:JSON.stringify({text:'그림 가게 도움 요청 #'+id}) })
+    headers:{'content-type':'application/json'}, body:JSON.stringify({text}) })
   if (!r.ok) throw Error('notification')
 }
 
