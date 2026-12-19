@@ -1,3 +1,5 @@
+import {passkey} from './engine/passkeys.js'
+import {mark,goals} from './engine/journey.js'
 import { growth } from './engine/growth.js'
 import { api } from './engine/api.js'
 import { PETS } from './art/art.js'
@@ -8,10 +10,24 @@ const el = (tag, text, props = {}) => Object.assign(document.createElement(tag),
 const KO = { one:'one 하나', two:'two 둘', three:'three 셋', four:'four 넷', five:'five 다섯', big:'big 큰', small:'small 작은', pat:'Pat 이름표', sit:'sit 앉다', fan:'fan 부채', bear: 'bear 곰', elephant: 'elephant 코끼리', red: 'red 빨강', blue: 'blue 파랑', yellow: 'yellow 노랑', hello: 'hello 인사', bye: 'goodbye 인사', yes: 'yes', no: 'no', name: "I'm ___. 이름 말하기", green: 'green 초록', pink: 'pink 분홍', purple: 'purple 보라', cat: 'cat 고양이', like: 'I like ___. 좋아하는 것 말하기', black: 'black 검정', white: 'white 하양', orange: 'orange 주황', dog: 'dog 강아지', fish: 'fish 물고기', bird: 'bird 새', here: 'Here you are. 건네주며 하는 말', thanks: 'Thank you! 고맙다는 말', happy: "I'm happy. 기분 좋아요", sad: "I'm sad. 슬퍼요", angry: "I'm angry. 화났어요", brown: 'brown 갈색', mat: 'mat 혼자 읽기', sat: 'sat 혼자 읽기', sam: 'Sam 이름표 혼자 읽기', browndog: 'A brown dog. 색깔과 동물 함께 말하기', greenfish: 'A green fish. 색깔과 동물 함께 말하기' }
 const HOW = ['혼자 말했어요', '힌트를 듣고 말했어요', '골라서 답했어요', '같이 말했어요']
 const MOOD = { happy: '기분 좋음', sad: '슬픔', angry: '화남' }, KIND = { pet: '색칠한 친구', name: '이름표', sign: '간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드' }
-let token, tab = 'unicorn', seen = {}
+let session=await api("GET","session"), token, tab = 'unicorn', seen = {}
 const head = () => ({ 'x-parent': token })
 
 function login() {
+  if(session.private){
+    const register=!session.registered, invite=el('input',undefined,{type:'password',placeholder:'처음 등록용 초대 코드',autocomplete:'off'})
+    const msg=el('p','',{role:'alert'})
+    const start=act(register?'부모 패스키 등록':'패스키로 열기',async()=>{
+      try{
+        await passkey(register,invite.value)
+        invite.value=''
+        session.registered=true
+        await show()
+      }catch(e){msg.textContent=e.name==='NotAllowedError'?'본인 확인을 마치지 못했어요. 다시 눌러 주세요.':e.message}
+    })
+    main.replaceChildren(el('h1','부모 화면'),el('p','부모님 개인 기기에서만 열어 주세요.'),...(register?[invite]:[]),start,msg)
+    return
+  }
   const f = el('form', undefined, { className: 'pin' }), i = el('input', undefined, { type: 'password', inputMode: 'numeric', maxLength: 8, autocomplete: 'off', id: 'pin' }), msg = el('p', '', { role: 'alert' })
   f.append(el('label', 'PIN', { htmlFor: 'pin' }), i, el('button', '열기'), msg)
   f.onsubmit = async e => { e.preventDefault(); try { token = (await api('POST', 'login', { pin: i.value, parent: true })).token; show() } catch (x) { msg.textContent = x.message } }
@@ -23,9 +39,10 @@ const act = (label, f, cls = 'plain') => { const b = el('button', label, { class
 async function show() {
   let all; try { all = await api('GET', 'parent', undefined, head()) } catch { return login() }
   const nav = el('nav', undefined, { className: 'tabs' })
-  for (const [id, name] of [...Object.values(PETS).map(p => [p.id, p.shop]), ['try', '미리 보기'], ['set', '설정']]) {
+  for (const [id, name] of [...Object.keys(all.kids).map(k => [k, mark(k)]), ['try', '미리 보기'], ['set', '설정']]) {
     const b = el('button', name); b.setAttribute('aria-pressed', tab === id); b.onclick = () => { tab = id; show() }; nav.append(b)
   }
+  if(session.private)nav.append(act('로그아웃',async()=>{await api('POST','logout',{});location.reload()}))
   main.replaceChildren(nav, ...(tab === 'try' ? trying() : tab === 'set' ? settings(all) : record(tab, all.kids[tab])))
 }
 
@@ -40,6 +57,20 @@ function trying() {
 }
 
 function settings(all) {
+  if(session.private){
+    const code=el('input',undefined,{inputMode:'numeric',maxLength:9,placeholder:'아이패드의 숫자 9개'})
+    const kids=Object.keys(all.kids), checks=kids.map(()=>el('input',undefined,{type:'checkbox',checked:true}))
+    const labels=kids.map((k,i)=>{const l=el('label');l.append(checks[i],mark(k));return l})
+    const devices=el('div')
+    api('GET','devices').then(rows=>rows.forEach(({id,kids,until},i)=>{
+      const line=el('p','기기 '+(i+1)+' · '+kids.map(mark).join(' / ')+' · '+new Date(until).toLocaleDateString()+'까지 ')
+      line.append(act('연결 해제',async()=>{if(confirm('이 기기를 잠글까요?')){await api('POST','revoke',{id});show()}}))
+      devices.append(line)
+    })).catch(()=>login())
+    return [el('h1','우리 가족 설정'),el('h2','아이패드 연결'),el('p','지금 직접 보고 있는 아이패드의 번호만 입력하세요.'),code,...labels,
+      act('연결 승인',async()=>{await api('POST','approve',{code:code.value,kids:kids.filter((_,i)=>checks[i].checked)});alert('아이패드에서 승인했어요를 눌러 주세요.');show()}),
+      el('h2','연결된 기기'),devices,el('h2','부모 인증'),act('예비 패스키 추가',async()=>{await passkey(false);await passkey(true);alert('등록했어요.')})]
+  }
   const link = location.origin + '/guest', msg = el('p', '', { role: 'status' }), f = el('form', undefined, { className: 'pin' }), i = el('input', undefined, { type: 'password', inputMode: 'numeric', maxLength: 8, autocomplete: 'off', id: 'newpin' })
   f.append(el('label', '새 PIN', { htmlFor: 'newpin' }), i, el('button', 'PIN 바꾸기'), msg)
   f.onsubmit = async e => { e.preventDefault(); try { await api('POST', 'pin', { pin: i.value }, head()); i.value = ''; msg.textContent = 'PIN을 바꿨어요.' } catch (x) { msg.textContent = x.message } }
@@ -52,10 +83,21 @@ function settings(all) {
 
 function record(kid, s) {
   const all = Object.keys(s.days).map(Number).filter(x => L[x]).sort((a, b) => a - b), n = all.includes(seen[kid]) ? seen[kid] : all.at(-1) ?? 1
-  const d = s.days[n], les = L[n], out = [], pet = PETS[kid], newest = n === (all.at(-1) ?? 1)
+  const d = s.days[n], les = L[n], out = [], pet = {...PETS[s.journey.active],shop:mark(kid)}, newest = n === (all.at(-1) ?? 1)
   const heard = s.heard.filter(x => (x.day || 1) === n && !x.again), more = s.heard.filter(x => (x.day || 1) === n && x.again), drawings = s.drawings.filter(x => x.day ? x.day === n : newest)
-  const own = p => `${p}?kid=${kid}&p=${token}`
+  out.push(el('p',mark(kid)+' · '+pet.name+' · '+goals[s.journey.goal]))
+  const own = p => p+'?kid='+kid+(session.private?'':'&p='+token)
   const manage = () => {
+    if(session.private)return [el('h2','내 코드'),el('p',s.hasPin?'기존 네 자리 코드를 그대로 써요.':'처음 쓸 네 자리 코드를 정해 주세요.'),act('코드 정하기',async()=>{
+      await passkey(false)
+      const box=el('form',undefined,{className:'pin'})
+      const input=()=>el('input',undefined,{type:'password',inputMode:'numeric',maxLength:4,autocomplete:'off'})
+      const a=input(),b=input()
+      box.append(el('label',mark(kid)+' · 두 번 입력'),a,b,el('button','저장'))
+      box.onsubmit=async e=>{e.preventDefault();if(a.value!==b.value)return alert('두 번호가 달라요.')
+        try{await api('POST','newcode',{kid,pin:a.value});show()}catch(x){alert(x.message)}}
+      main.replaceChildren(box)
+    })]
     const pin = act('비밀번호 다시 정하기', async () => { if (confirm(`${pet.shop}의 비밀번호를 지울까요? 아이가 다음에 열 때 새로 정해요. 수업 기록은 그대로예요.`)) { await api('POST', 'kidpin', { kid }, head()); show() } })
     const wipe = act('처음부터 다시 시작하기', async () => { if (prompt(`${pet.shop}의 녹음, 그림, 진도, 코인을 모두 지웁니다. 되돌릴 수 없어요. 지우려면 "지우기"라고 써 주세요.`) === '지우기') { await api('POST', 'erase', { kid }, head()); show() } }, 'danger')
     return [el('h2', '관리'), el('p', s.hasPin ? '비밀번호를 정했어요.' : '아직 비밀번호가 없어요. 아이가 가게를 처음 열 때 스스로 정해요.'), el('p', '모든 기록은 가족 전용 서버에 저장돼요.', { className: 'muted' }), ...(s.hasPin ? [pin, ' '] : []), ...(d || s.drawings.length ? [wipe] : [])]
@@ -135,4 +177,9 @@ function record(kid, s) {
   if (more.length) said('다시 하면서 한 말', more, '처음 했을 때와 비교해서 들어 보세요.')
   return [...out, ...manage()]
 }
-login()
+if(session.private&&session.parent)show()
+else login()
+if(session.private){
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+  setTimeout(()=>location.reload(),600000)
+}

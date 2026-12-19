@@ -1,9 +1,9 @@
 import { running } from './clock.js'
-export const FAST = ['localhost', '127.0.0.1'].includes(location.hostname) && !!localStorage.getItem('__fast')
-export const ctx = new (window.AudioContext || window.webkitAudioContext)()
+export const FAST = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) && !!localStorage.getItem('__fast')
+export const ctx = typeof window === "undefined" ? null : new (window.AudioContext || window.webkitAudioContext)()
 // 아이패드는 마이크를 한 번 켜면 꺼진 뒤에도 소리를 작게 낸다.
 // 듣는 동안에만 녹음 겸용 모드로 두고, 끝나면 재생 모드로 되돌린다. (Safari에만 있는 기능)
-export const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type } catch (e) { console.warn('소리 모드', e) } }
+export const session = type => { try { if (globalThis.navigator?.audioSession) navigator.audioSession.type = type } catch (e) { console.warn('소리 모드', e) } }
 session('playback')
 const cache = new Map()
 let where = key => key, turn = 0

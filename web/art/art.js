@@ -251,7 +251,21 @@ export const stone = fill => svg(220, 130, `<path d="M10 44V82C10 106 54 124 110
 export const flower = svg(60, 60, `<g fill="#FF8CC6" stroke="${INK}" stroke-width="4">${[0, 72, 144, 216, 288].map(a => `<circle cx="30" cy="15" r="11" transform="rotate(${a} 30 30)"/>`).join('')}</g><circle cx="30" cy="30" r="9" fill="#FFC933" stroke="${INK}" stroke-width="4"/>`)
 
 // 가게마다 함께 사는 친구. name은 화면 글에, pic은 그 친구가 나오는 그림 카드에 쓴다.
+const rabbitMini = `<path d="M31 80V54Q18 37 36 28Q22 2 35 3Q44 4 45 27H54Q55 0 66 4Q76 9 64 30Q82 43 63 58V80" fill="#fff" ${T}/><circle cx="57" cy="41" r="4" fill="${INK}"/>`
+const rabbit = svg(440,460,`
+<circle cx="89" cy="376" r="41" ${W}/>
+<ellipse cx="218" cy="351" rx="104" ry="91" ${W}/>
+<ellipse cx="156" cy="422" rx="55" ry="29" ${W}/><ellipse cx="285" cy="422" rx="55" ry="29" ${W}/>
+<path d="M125 359Q116 308 159 311Q209 327 178 364Q150 389 125 359M313 359Q322 308 279 311Q229 327 260 364Q288 389 313 359" ${W}/>
+<path d="M127 143C60 24 141 -75 192 118Q220 114 251 118C303 -70 385 15 315 146C415 230 365 326 221 326C60 326 36 213 127 143Z" ${W}/>
+<path d="M147 115Q119 24 139 53L167 108M275 108Q319 8 302 75L291 115" fill="#FFB4CD" ${S}/>
+<ellipse cx="162" cy="211" rx="13" ry="19" fill="${INK}"/><ellipse cx="282" cy="211" rx="13" ry="19" fill="${INK}"/>
+<path d="M207 233Q220 227 233 233L220 244Z" fill="#FB7295" ${S}/>
+${line('M220 245Q203 270 187 251M220 245Q234 270 251 251')}
+<ellipse cx="130" cy="244" rx="23" ry="12" fill="#FFADBE"/><ellipse cx="311" cy="244" rx="23" ry="12" fill="#FFADBE"/>
+<path d="M170 317L219 335L269 317V362L219 343L170 362Z" fill="#FFBB65" ${S}/>`)
 export const PETS = {
+  rabbit: { id:'rabbit', name:'토끼', shop:'토끼 그림 가게', art:rabbit, pic:{ jump:jump(rabbitMini), run:run(rabbitMini) } },
   unicorn: { id: 'unicorn', name: '유니콘', shop: '유니콘 그림 가게', art: unicorn, pic: {} },
   dragon: { id: 'dragon', name: '드래곤', shop: '드래곤 그림 가게', art: dragon, pic: { jump: jump(dragonMini), run: run(dragonMini) } },
 }

@@ -98,7 +98,7 @@ export default {
     { id: 'call', name: '물감 통 부르기', corner: 3, run: k => callJars(k, JARS, 't_paint_call') },
     { id: 'color', name: '친구 색칠하기', corner: 3, async run(k) {
       k.tell(['t_color'])
-      const r = await k.draw({ title: `${k.pet.name}을 마음대로 칠해 줘요`, kind: 'pet', colors: [RED, BLUE, YELLOW], ratio: 440 / 460, base: svgUrl(k.pet.art), size: 1000 })
+      const r = await k.draw({ title: `${k.pet.name}${k.pet.id==='rabbit'?'를':'을'} 마음대로 칠해 줘요`, kind: 'pet', colors: [RED, BLUE, YELLOW], ratio: 440 / 460, base: svgUrl(k.pet.art), size: 1000 })
       k.setUnicorn(r.url); await k.act('jump', 1400); await k.u('u_color')
     } },
     { id: 'name', name: '이름표 쓰기', corner: 3, async run(k) {

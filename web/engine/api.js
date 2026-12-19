@@ -1,7 +1,7 @@
 const q = o => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== '')).toString()
 
 // 게스트 체험과 부모 미리 보기는 이 화면 안에서만 기억하고 서버에 아무것도 남기지 않는다.
-let local = null
+let local = null, profile=''
 export const useLocal = state => { local = state }
 const memory = {
   state: () => local, step: () => ({ coins: local.coins }), word: () => ({}), note: () => ({}),
@@ -11,9 +11,11 @@ const memory = {
 export async function api(method, path, body, head = {}) {
   if (local && Object.hasOwn(memory, path)) return memory[path](body)
   const raw = body instanceof Blob
-  const r = await fetch('/api/' + path, { method, signal: AbortSignal.timeout(20_000), headers: { 'x-shop': '1', ...(raw ? {} : { 'Content-Type': 'application/json' }), ...head }, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) })
+  const r = await fetch('/api/' + path, { method, signal: AbortSignal.timeout(20_000), headers: { 'x-shop': '1', ...(profile?{'x-profile':profile}:{}), ...(raw ? {} : { 'Content-Type': 'application/json' }), ...head }, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) })
   const d = await r.json().catch(() => ({}))
   if (!r.ok) throw Object.assign(Error(d.error || '연결이 끊겼어요.'), { status: r.status })
+  if(path==='state'&&d.journey)profile=d.id+':'+d.journey.active
+  if(path==='leave'||path==='journey')profile=''
   return d
 }
 

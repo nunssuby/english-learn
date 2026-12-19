@@ -258,12 +258,12 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
 
   // 그림은 바로 쓰고, 저장은 뒤에서 한다.
   k.draw = async opt => {
-    const r = await draw({ draft: state.id && `${state.id}:${day}:${opt.kind}`, ...opt })
+    const r = await draw({ draft: state.id && `${state.id}${state.journey && state.journey.first!==pet.id?':'+pet.id:''}:${day}:${opt.kind}`, ...opt })
     k.quiet(); later(async () => { await saveDrawing(r.blob, opt.kind, day); r.forget() })
     if (opt.kind === 'letter') k.observe('쓰기 연습', opt.letter || 'letter', '연습')
     return { ...r, url: URL.createObjectURL(r.blob) }
   }
-  const find = kind => state.drawings.filter(d => d.kind === kind).at(-1)
+  const find = kind => state.drawings.filter(d => d.kind === kind && (kind==='sign'||!d.friend||d.friend===pet.id)).at(-1)
   k.setUnicorn = url => $('img', el.uni).src = url
   k.setName = url => { const n = $('.nametag'); n.innerHTML = `<img alt="${pet.name} 이름표" src="${url}">`; n.hidden = false }
   k.setSign = url => { const n = $('.sign'); n.innerHTML = `<img alt="우리 가게 간판" src="${url}">`; n.hidden = false }
@@ -271,7 +271,7 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
   k.deco = id => { if (WEAR.includes(id)) { if (!$('.wear.' + id)) el.uni.append(h(`<div class="wear ${id}">${DECO[id]}</div>`)); return } if (!$('.deco.' + id)) $('.scene').append(h(`<div class="deco ${id}">${DECO[id]}</div>`)) }
   k.dress = () => {
     for (const [kind, f] of [['pet', k.setUnicorn], ['name', k.setName], ['sign', k.setSign]]) { const d = find(kind); if (d) f(drawingUrl(d)) }
-    state.items.forEach(k.deco)
+    state.items.filter(x=>!WEAR.includes(x)||!state.journey||state.journey.outfits[pet.id].includes(x)).forEach(k.deco)
   }
   k.uniIn = () => el.uni.classList.remove('away')
   k.uniOut = () => el.uni.classList.add('away')

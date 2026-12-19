@@ -1,3 +1,4 @@
+import {travel,mark,place,goals,icons,badge} from './engine/journey.js'
 import { installHelp } from './engine/help.js'
 import './engine/tap.js'
 import { makeKit, $, h } from './engine/kit.js'
@@ -8,7 +9,7 @@ import { PETS, svgUrl, pic, rider, stone, flower, items as DECO } from './art/ar
 import { SPOTS, weekOf, firstOf, spotOf } from './engine/trail.js'
 import LESSONS from './lessons/index.js'
 
-const KIDS = Object.keys(PETS), main = $('#app'), root = document.documentElement
+const KIDS = ['unicorn','dragon'], main = $('#app'), root = document.documentElement
 const cover = (html, cls = '') => { const c = h(`<div class="cover home ${cls}">${html}</div>`); document.body.append(c); return c }
 const gone = () => document.querySelectorAll('.cover.home, .album').forEach(x => x.remove())
 const q = new URLSearchParams(location.search)
@@ -19,7 +20,7 @@ const voices = {}, books = {}
 // 대본 한 권. 값이 "day1"처럼 글자뿐이면 그 회차의 말을 같이 쓴다는 뜻이다.
 const book = (n, id) => books[n + id] ??= (async () => {
   const get = async f => { const r = await fetch(`/lessons/${f}.lines.json`); if (!r.ok) throw Error(f); return r.json() }
-  const [base, own] = await Promise.all([get(`day${n}`), id === 'unicorn' ? {} : get(`day${n}.${id}`)]), out = {}
+  const [base, own] = await Promise.all([get(`day${n}`), id === 'unicorn' || (id==='rabbit'&&![1,6].includes(n)) ? {} : get(`day${n}.${id}`)]), out = {}
   for (const [key, v] of Object.entries({ ...base, ...own }))
     out[key] = typeof v === 'string' ? (await book(+v.slice(3), id))[key] : { line: v, from: `day${n}${own[key] ? '.' + id : ''}` }
   return out
@@ -67,6 +68,7 @@ async function enter(kid) {
   setPet(kid)
   if (!session.family && !await askPin('이 기기는 처음이에요', '부모님이 PIN을 한 번만 넣어 주세요.', 'login', '열기')) return front()
   const open = first => async pin => { try { await api('POST', 'kid', { kid, pin, first }); return '' } catch (e) { return e.message } }
+  if(session.private&&!session.pins[kid]){alert('부모 화면에서 내 코드를 먼저 정해 주세요.');return front()}
   if (session.pins[kid]) { if (!await keypad('비밀번호를 눌러요', '나만 아는 숫자 네 개예요.', open(false))) return front() }
   else while (true) {
     const one = await keypad('비밀번호를 만들어요', '나만 아는 숫자 네 개를 눌러요.', async () => '')
@@ -77,16 +79,16 @@ async function enter(kid) {
   session = await api('GET', 'session'); gone(); home()
 }
 
-const shopFront = id => `<button class="shop" data-shop="${id}" data-pet="${id}"><span class="awning"></span><span class="pane"><img alt="" src="${svgUrl(PETS[id].art)}"></span><span class="plate">${PETS[id].shop}</span></button>`
+const shopFront = id => `<button class="shop" data-shop="${id}" data-pet="${id}"><span class="awning"></span><span class="pane"><img alt="" src="${svgUrl(PETS[id].art)}"></span><span class="plate">${who==='guest'?PETS[id].shop:mark(id)}</span></button>`
 function front() {
   gone(); delete root.dataset.pet
-  const c = cover(`<h1>어느 가게를 열까요?</h1><div class="street">${KIDS.map(shopFront).join('')}</div><div class="row under">${session.guest ? '<a class="btn plain" href="/guest">손님으로 체험하기</a>' : ''}<a class="link" href="/parent">부모 화면</a></div>`, 'road')
+  const c = cover(`<h1>내 표식을 골라요</h1><div class="street">${(session.private?Object.keys(session.pins):KIDS).map(shopFront).join('')}</div><div class="row under">${session.guest ? '<a class="btn plain" href="/guest">손님으로 체험하기</a>' : ''}<a class="link" href="/parent">부모 화면</a></div>`, 'road')
   c.querySelectorAll('.shop').forEach(b => b.onclick = () => enter(b.dataset.shop))
 }
 async function guestFront() {
   who = 'guest'; gone(); delete root.dataset.pet
   try { await api('POST', 'guest', {}) } catch (e) { cover(`<h1>${e.message}</h1><p>나중에 다시 들러 주세요.</p>`, 'plainwall'); return }
-  const c = cover(`<h1>영어로 여는 그림 가게</h1><p>영어로 말하는 손님을 맞으며 듣고 말하는 첫 번째 수업이에요. 함께할 친구를 골라 주세요.</p><div class="street">${KIDS.map(shopFront).join('')}</div><p class="small">15분에서 20분쯤 걸리고, 언제든 그만해도 돼요. 목소리와 그림은 저장하지 않아서, 창을 닫으면 모두 사라져요.</p>`, 'road')
+  const c = cover(`<h1>영어로 여는 그림 가게</h1><p>영어로 말하는 손님을 맞으며 듣고 말하는 첫 번째 수업이에요. 함께할 친구를 골라 주세요.</p><div class="street">${(session.private?Object.keys(session.pins):KIDS).map(shopFront).join('')}</div><p class="small">15분에서 20분쯤 걸리고, 언제든 그만해도 돼요. 목소리와 그림은 저장하지 않아서, 창을 닫으면 모두 사라져요.</p>`, 'road')
   c.querySelectorAll('.shop').forEach(b => b.onclick = () => { setPet(b.dataset.shop); useLocal(blank()); home() })
 }
 const blank = (coins = 0) => ({ id: null, days: {}, coins, items: [], words: {}, drawings: [] })
@@ -132,7 +134,12 @@ function previewBar(n, step) {
 function album(state) {
   const names = { pet: '내 ' + pet.name, name: pet.name + ' 이름표', sign: '가게 간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드' }
   const a = h('<section class="album" aria-label="앨범"><div class="top"><h1>내 앨범</h1><button class="btn">닫기</button></div><div class="grid"></div></section>')
-  for (const d of [...state.drawings].reverse()) a.lastElementChild.append(h(`<figure><img loading="lazy" alt="${names[d.kind] || '그림'}" src="${drawingUrl(d)}"><figcaption>${names[d.kind] || '그림'}${d.name ? `, ${+d.name.slice(5, 7)}월 ${+d.name.slice(8, 10)}일` : ''}</figcaption></figure>`))
+  for (const d of [...state.drawings].reverse()) {
+    const owner=PETS[d.friend]||pet
+    names.pet='내 '+owner.name
+    names.name=owner.name+' 이름표'
+    a.lastElementChild.append(h(`<figure><img loading="lazy" alt="${names[d.kind] || '그림'}" src="${drawingUrl(d)}"><figcaption>${names[d.kind] || '그림'}${d.name ? `, ${+d.name.slice(5, 7)}월 ${+d.name.slice(8, 10)}일` : ''}</figcaption></figure>`))
+  }
   if (!state.drawings.length) a.lastElementChild.append(h('<p>아직 그림이 없어요. 첫 그림을 그려 볼까요?</p>'))
   $('.btn', a).onclick = () => a.remove(); document.body.append(a)
 }
@@ -147,7 +154,7 @@ async function open(b, alert, n, state, from, again) {
   try { await prepare(n) } catch { alert('수업을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); b.disabled = false; return }
   removeHomeHelp?.(); gone(); lesson(n, state, from, again)
 }
-const myPet = state => { const d = state.drawings.filter(x => x.kind === 'pet').at(-1); return d ? drawingUrl(d) : svgUrl(pet.art) }
+const myPet = state => { const d = state.drawings.filter(x => x.kind === 'pet' && (!x.friend || x.friend===pet.id)).at(-1); return d ? drawingUrl(d) : svgUrl(pet.art) }
 
 /* 아이의 첫 화면. 친구를 타고 징검다리를 건너 무지개까지 간다. 돌 하나가 한 회차다.
    ended: 방금 마친 회차, again: 다시 하기였는지 */
@@ -156,21 +163,23 @@ async function trail(state, ended, again, page) {
   const ns = Object.keys(LESSONS).map(Number), last = Math.max(...ns), next = ns.find(x => !state.days[x]?.done), now = next ?? last, d = state.days[now]
   const current = weekOf(now), week = page ?? weekOf(ended || now)
   const turn = target => { c.remove(); trail(state, 0, false, target) }
-  const nav = `<nav class="weeks" aria-label="주차 선택">
+  const j=state.journey
+  const nav = `<nav class="weeks"  aria-label="주차 선택">
     ${week > 1 ? '<button class="btn plain" data-prev>‹ 지난주</button>' : ''}
-    <strong>${week}주차</strong>
+    <button class="btn" data-journey>여행 지도 ${badge(j.memories[j.active].length)}</button><strong>${week}주차</strong>
     ${week < current ? '<button class="btn plain" data-next>다음 주 ›</button>' : ''}
   </nav>`
   const stones = SPOTS.map(([x, y], i) => {
     const n = firstOf(week) + i, done = state.days[n]?.done, kind = done ? 'done' : n === next ? 'next' : 'later', fill = { done: ['#FFE08A', '#FFC933'], next: ['#fff', '#DDE4FF'], later: ['#B9C9F2', '#9DB0E6'] }[kind]
     return `<button class="stone ${kind}" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="${n}회차${done ? ', 다시 하기' : ''}">${stone(fill)}<b>${n}회차</b>${done ? `<i aria-hidden="true">${flower.repeat(Math.min(state.days[n].again || 0, 5))}</i>` : ''}</button>`
   }).join('')
-  const title = ended && again ? '다시 해도 재미있었나요?' : ended ? `${ended}회차를 마쳤어요!` : '무지개까지 건너가요'
+  const title = ended && again ? '다시 해도 재미있었나요?' : ended ? `${ended}회차를 마쳤어요!` : place(j)+' · '+goals[j.goal]
   const note = week < current ? '노란 돌을 누르면 다시 할 수 있어요.' : next ? `${ended && !again ? '다음은 ' : ''}${next}회차, ${LESSONS[next].title}${!ended && week > 1 && next === firstOf(week) ? ' 지난 수업은 ‘지난주’를 눌러 봐요.' : !ended && next > firstOf(week) ? ' 노란 돌을 누르면 다시 할 수 있어요.' : ''}` : '다음 수업을 만들고 있어요. 노란 돌을 누르면 다시 할 수 있어요.'
   if (next) prepare(next).catch(() => {})
-  const c = cover(`<div class="river"><div class="far">${DECO.rainbow}</div><div class="water"></div><div class="bank"></div>${stones}<div class="ride"><div><span>${rider}</span><img alt="${pet.name}을 타고 있어요" src="${myPet(state)}"></div></div></div>
+  const c = cover(`<div class="river" data-world="${j.world}"><div class="far ${j.goal==='rainbow'?'':'dream'}">${j.goal==='rainbow'?DECO.rainbow:icons[j.goal]}</div><div class="water"></div><div class="bank"></div>${stones}<div class="ride"><div><span>${rider}</span><img alt="${pet.name}${pet.id==='rabbit'?'를':'을'} 타고 있어요" src="${myPet(state)}"></div></div></div>
     <div class="top">${nav}<h1>${title}</h1><p aria-live="polite">${note}</p></div>
     <div class="row">${week < current ? `<button class="btn" data-current>이번 주로 가기</button>` : next ? `<button class="btn" data-go>${d?.step ? '이어서 하기' : `${next}회차 시작하기`}</button>` : ''}<button class="btn plain" data-album>앨범 보기</button><button class="btn plain" data-free>자유롭게 그리기</button><button class="btn plain" data-back>다른 가게로</button></div>`, 'trail')
+  $('[data-journey]',c).onclick=()=>travel(state,async()=>{gone();await home()})
   removeHomeHelp?.()
   removeHomeHelp = installHelp({day:now,root:$('.weeks',c),scene:()=>document.querySelector('.draw')?'drawing':document.querySelector('.album')?'album':'home'},false)
   const say = t => $('.top p', c).textContent = t, ride = $('.ride', c), put = n => { [ride.style.left, ride.style.top] = spotOf(n).map(v => v + '%') }
@@ -201,7 +210,7 @@ async function trail(state, ended, again, page) {
   }
   if (next && week === current) $('[data-go]', c).onclick = e => start(e.currentTarget)
   $('[data-album]', c).onclick = () => album(state)
-  $('[data-back]', c).onclick = async () => { removeHomeHelp?.(); await api('POST', 'leave', {}).catch(() => {}); session.kid = null; front() }
+  $('[data-back]', c).onclick = async () => { if(pending())return say('저장 중이에요. 조금 뒤 다시 눌러 주세요.'); try{await api('POST','leave',{})}catch{return say('연결을 확인해 주세요.')} removeHomeHelp?.(); session.kid = null; front() }
   $('[data-free]', c).onclick = async () => { await freeDraw(state); gone(); home() }
   if (ended && !again && next === ended + 1) {
     busy = true
@@ -230,7 +239,7 @@ function parts(n, state, say) {
 // 첫 화면. ended: 방금 마친 회차
 async function home(ended = 0, again = false) {
   const state = await api('GET', 'state')
-  if (who === 'child') return trail(state, ended, again)
+  if (who === 'child') { if(pet.id!==state.journey.active)setPet(state.journey.active);return trail(state, ended, again) }
   // 게스트는 1회차만, 부모 미리 보기는 고른 단계를 연다.
   const guest = who === 'guest', n = guest ? 1 : previewOf, from = guest ? undefined : startAt
   const title = guest ? ended ? '첫 번째 수업을 마쳤어요' : pet.shop : ended ? '미리 보기가 끝났어요' : '미리 보기'
@@ -248,11 +257,27 @@ async function home(ended = 0, again = false) {
 let startAt = 0, previewOf = 1
 session = await api('GET', 'session').catch(() => null)
 if (!session) cover('<h1>가게에 연결할 수 없어요</h1><p>Mac mini에서 가게가 켜져 있는지, 아이패드가 인터넷에 연결되어 있는지 확인해 주세요.</p><button class="btn" onclick="location.reload()">다시 연결하기</button>', 'plainwall')
-else if (location.pathname === '/guest') guestFront()
+else if(session.private&&!session.family&&! (session.parent&&q.has('preview'))){
+  const c=cover(`<h1>우리 가족 그림 가게</h1><p>처음 쓰는 아이패드는 부모님이 연결해 주세요.</p><strong role="status"></strong><button class="btn" data-pair>기기 연결</button><a class="link" href="/parent">부모 화면</a>`,'plainwall')
+  let ticket
+  const b=$('[data-pair]',c),msg=$('[role=status]',c)
+  b.onclick=async()=>{
+    b.disabled=true
+    try{
+      if(ticket){await api('POST','claim',{ticket});location.replace('/');return}
+      const r=await api('POST','pair',{})
+      ticket=r.ticket
+      msg.textContent='부모 화면 → 설정에 '+r.code+' 입력 (3분 안에)'
+      b.textContent='승인했어요'
+      setTimeout(()=>location.reload(),180000)
+    }catch{b.textContent='승인 후 다시 확인'}finally{b.disabled=false}
+  }
+}
+else if (!session.private && location.pathname === '/guest') guestFront()
 else {
   if (!session.setup) await askPin('부모님이 PIN을 정해 주세요', '숫자 4~8자리예요. 부모 화면을 열 때도 써요.', 'setup', 'PIN 정하기')
   if (PETS[q.get('preview')]) {
-    if (!session.family) location.replace('/parent')
+    if(session.private?!session.parent:!session.family){location.replace('/parent');throw Error('부모 확인 필요')}
     who = 'preview'; setPet(q.get('preview')); previewOf = LESSONS[q.get('day')] ? +q.get('day') : 1; const steps = LESSONS[previewOf].steps
     startAt = Math.min(Math.max((+q.get('step') || 1) - 1, 0), steps.length - 1)
     useLocal(blank(steps.slice(0, startAt).reduce((a, s) => a + (s.coins || 0), 0))); home()

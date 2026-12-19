@@ -12,7 +12,7 @@ export class Auth {
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
     this.dir = dir; this.file = path.join(dir, 'state.json')
     const old = read(this.file)
-    this.s = { pin: old?.pin || null, secret: old?.secret || crypto.randomBytes(32).toString('hex'), kids: old?.kids || {}, guest: old?.guest ?? false }
+    this.s = { home: old?.home, pin: old?.pin || null, secret: old?.secret || crypto.randomBytes(32).toString('hex'), kids: old?.kids || {}, guest: old?.guest ?? false }
     if (old?.days) this.archive(old)
   }
   // 프로필이 없던 때의 기록은 지우지 않고 따로 옮겨 둔다.

@@ -128,3 +128,65 @@ test('아이 수업 중 인식 서버가 실패할 때만 알리고 연속 오�
   await call('hear?word=one',wav)
   assert.equal(alerts.length,1)
 })
+
+test('친구를 바꿔도 기존 기록과 친구별 그림·추억이 남는다',async t=>{
+  const {call,parent}=await family(t)
+  const state=async()=> (await call('state')).json()
+  const old=await state()
+  assert.equal(old.journey?.active,'dragon')
+  await call('drawing?kind=pet&day=1',Buffer.from('89504e47','hex'))
+  await call('step',{day:1,id:'finish',step:23,coins:5,done:true})
+  for(const active of ['unicorn','dragon','unicorn'])assert.equal((await call('journey',{active})).status,200)
+  const next=await state()
+  assert.equal(next.id,old.id)
+  assert.equal(next.coins,5)
+  assert.equal(next.drawings[0].friend,'dragon')
+  assert.deepEqual(next.journey.memories.dragon,[1])
+  assert.deepEqual(next.journey.memories.unicorn,[])
+  for(let i=0;i<2;i++)assert.equal((await call('journey',{share:1})).status,200)
+  assert.deepEqual((await parent()).journey.memories.unicorn,[1])
+  assert.equal((await call('journey',{share:7})).status,400)
+  assert.equal((await call('journey',{active:'constructor'})).status,400)
+  assert.equal((await call('step',{day:2,done:true},{'x-profile':old.id+':dragon'})).status,409)
+  assert.equal((await state()).days[2],undefined)
+})
+test('다섯 회차마다 세계가 열리고 꿈을 바꿔도 여행책은 유지된다',async t=>{
+  const {call}=await family(t)
+  for(const day of [1,2,3,4,6]) await call('step',{day,done:true,step:1})
+  const state=async()=> (await call('state')).json()
+  assert.equal((await state()).journey?.level,1)
+  await call('step',{day:5,done:true,step:1})
+  assert.equal((await call('journey',{goal:'rocket'})).status,200)
+  const j=(await state()).journey
+  assert.equal(j.level,2)
+  assert.equal(j.goal,'rocket')
+  assert.deepEqual(j.pages,[5])
+  assert.equal((await call('journey',{world:3})).status,400)
+})
+test('토끼의 색칠, 동작, 대사도 기존 친구와 구분한다',async t=>{
+  const {call}=await family(t)
+  assert.equal((await call('journey',{active:'rabbit'})).status,200)
+  const {PETS}=await import('../web/art/art.js')
+  assert.notEqual(PETS.rabbit.pic.jump,PETS.dragon.pic.jump)
+  for (const n of [1,6]){
+    const read=s=>JSON.parse(fs.readFileSync('web/lessons/day'+n+s+'.lines.json'))
+    const lines={...read(''),...read('.rabbit')}
+    assert.doesNotMatch(JSON.stringify(lines),/유니콘|발굽|드래곤/)
+  }
+})
+test('여행 놀이는 열린 세계마다 다른 듣기 활동을 쓰며 수업 상태를 바꾸지 않는다',async()=>{
+  const {outing}=await import('../web/engine/journey.js')
+  assert.equal(typeof outing,'function')
+  const names=new Set()
+  for(let world=1;world<=4;world++){
+    const scene=outing(world)
+    names.add(scene.title)
+    assert.equal(scene.cards.length,3)
+    for(const card of scene.cards){
+      const lines=JSON.parse(fs.readFileSync('web/lessons/day'+scene.day+'.lines.json'))
+      assert.ok(lines[card.sound])
+      assert.match(card.art,/<svg/)
+    }
+  }
+  assert.equal(names.size,4)
+})

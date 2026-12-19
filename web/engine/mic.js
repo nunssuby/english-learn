@@ -1,6 +1,6 @@
 import { ctx, wake, session } from './audio.js'
 let ready
-const FAKE = ['localhost', '127.0.0.1'].includes(location.hostname)
+const FAKE = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname)
 
 export function toWav(chunks, rate) {
   const n = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n)

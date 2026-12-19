@@ -1,1 +1,1 @@
-{ "name": "unicorn-shop", "private": true, "type": "module", "scripts": { "test": "node --test test/*.test.mjs", "start": "node server/server.mjs" } }
+{"name":"unicorn-shop","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs","start":"node server/server.mjs"},"dependencies":{"@simplewebauthn/server":"13.3.3"}}
