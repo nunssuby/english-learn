@@ -1,3 +1,5 @@
+import {choose,lock,report,recordPair} from './adaptive.mjs'
+import {splitTiles} from '../web/lessons/month2.js'
 import lessons from '../web/lessons/index.js'
 import {privateHome} from './private.mjs'
 import {attach,view,change,remember} from './journey.mjs'
@@ -12,7 +14,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { Auth, KIDS, Store } from './store.mjs'
 import { judge, WORDS, findWord } from '../web/engine/match.js'
-import { schedule, metAt } from '../web/engine/review.js'
+import { nextReview, metAt } from '../web/engine/review.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const WEB = path.join(ROOT, 'web')
@@ -213,15 +215,35 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
   const day = (store, n) => store.s.days[n] ??= { step: 0, steps: {}, stamps: [], marks: [], started: today() }
   const reports = issues({send,body,hear,notify,pick:b=>pick(b)})
   const childApi = {
+    'POST english-plan': async (req,res,url,store) => {
+      const {day:n}=JSON.parse(await body(req,500)),s=store.s
+      if(!Number.isInteger(n)||n<21||n>40||!s.days[n-1]?.done||s.days[n]?.done)return send(res,400,{error:'수업 순서를 확인해 주세요.'})
+      const {mode,played}=lock(s,n,today())
+      store.save()
+      send(res,200,{mode,played})
+    },
+    'POST english-pair': async (req,res,url,store) => {
+      const b=JSON.parse(await body(req,500)),n=b.day,d=store.s.days[n]
+      if(!Number.isInteger(n)||n<21||n>40||!d||d.done||lessons[n].steps[d.step]?.id!=='pair'||
+        !recordPair(store.s,b,today()))return send(res,400,{error:'글자 짝 순서를 확인해 주세요.'})
+      store.save()
+      send(res,200,{ok:true})
+    },
     'POST observe': async (req,res,url,store) => {
       const b=JSON.parse(await body(req,2000))
       if (!Number.isInteger(b.day) || b.day<1 || !/^[a-z0-9_-]{1,40}$/i.test(b.step)
         || !/^[a-z0-9_-]{1,40}$/i.test(b.target) || !['듣기','말하기','읽기','쓰기 연습'].includes(b.area)
         || !['혼자','도움 뒤','미확인','연습'].includes(b.result)) return send(res,400,{error:'observation'})
+      if(b.slots!==undefined){
+        const word=lessons[b.day]?.plan?.read?.[0]
+        if(b.day<21 || b.day>40 || b.step!=='build' || b.area!=='읽기' || b.target!==word ||
+          !Array.isArray(b.slots) || b.slots.length!==splitTiles(word).length ||
+          b.slots.some(x=>!['혼자','도움 뒤','연습'].includes(x)))return send(res,400,{error:'slots'})
+      }
       const rows=store.s.observations ??= []
       if (!b.again && !rows.some(x=>['day','step','area','target'].every(key=>x[key]===b[key]))) {
         const {day,step,area,target,result}=b
-        rows.push({day,step,area,target,result,date:today()}); store.save()
+        rows.push({day,step,area,target,result,slots:b.slots,date:today()}); store.save()
       }
       send(res,200,{ok:true})
     },
@@ -265,10 +287,15 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
     },
     'POST word': async (req, res, url, store) => {
       const b = JSON.parse(await body(req, 2000))
-      const old = store.s.words[b.word], n = Number.isInteger(b.day) && b.day > 0 ? b.day : 1, put = (from, level) => store.s.words[b.word] = { ...schedule(from, level, n), day: today(), before: from ? { ...from, before: null } : null }
-      // 같은 회차에서 여러 번 물었으면 도움이 가장 많이 필요했던 때를 남긴다.
-      if (!old || metAt(old) !== n) put(old, b.level)
-      else if (b.level > old.level) put(old.before, b.level)
+      const old = store.s.words[b.word], n = Number.isInteger(b.day) && b.day > 0 ? b.day : 1
+      const result=n>=21 && ['미확인','연습','혼자','도움 뒤'].includes(b.result)?b.result:undefined
+      const put=from=>store.s.words[b.word]={
+        ...nextReview(from,b.level,n,result), result, day:today(), before:from?{...from,before:null}:null
+      }
+      // 같은 날 연습·미확인으로 앞선 독립 관찰을 덮지 않는다.
+      if(!old || metAt(old)!==n)put(old)
+      else if(!['미확인','연습'].includes(result) &&
+        (['미확인','연습'].includes(old.result) || b.level>old.level))put(old.before)
       store.save(); send(res, 200, { ok: true })
     },
     'POST note': async (req, res, url, store) => {
@@ -311,6 +338,12 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
   }
   const pick = b => stores[KIDS.includes(b.kid) ? b.kid : '-']
   const parentApi = {
+    'POST english-choice': async (req,res) => {
+      const b=JSON.parse(await body(req,500)),store=pick(b)
+      if(!store||!choose(store.s,b.block,b.choice))return send(res,400,{error:'적용할 수업이 바뀌었어요. 새로 열어 확인해 주세요.'})
+      store.save()
+      send(res,200,{ok:true})
+    },
     'POST memo': async (req,res) => {
       const b=JSON.parse(await body(req,3000)), store=pick(b)
       if (!store || !Number.isInteger(b.day) || !['먼저 사용','질문 뒤','함께 연습'].includes(b.kind)
@@ -319,7 +352,7 @@ export function createServer({ dataDir, origin, inviteHash, hear = whisper, noti
       store.save(); send(res,200,{ok:true})
     },
     'POST resolve': reports.resolve,
-    'GET parent': (req, res) => send(res, 200, { today: today(), guest: guestOpen(), kids: Object.fromEntries(KIDS.map(k => [k, { ...stores[k].s, hasPin: !!auth.s.kids[k] }])) }),
+    'GET parent': (req, res) => send(res, 200, { today: today(), guest: guestOpen(), kids: Object.fromEntries(KIDS.map(k => [k, { ...stores[k].s, englishReport:report(stores[k].s), hasPin: !!auth.s.kids[k] }])) }),
     'POST fix': async (req, res) => {
       const b = JSON.parse(await body(req, 2000)), store = pick(b), row = store?.s.heard.find(x => x.id === b.id)
       if (!row) return send(res, 404, { error: 'id' })

@@ -194,3 +194,76 @@ test('여행 놀이는 열린 세계마다 다른 듣기 활동을 쓰며 수업
   }
   assert.equal(names.size,8)
 })
+
+import lessons from '../web/lessons/index.js'
+test('영어 계획은 아이별로 잠그고 부모만 다음 미시작 수업을 바꾼다',async t=>{
+  const {call,auth,parent}=await family(t)
+  const option={kid:'dragon',block:26,choice:'support'}
+  assert.equal((await call('english-choice',option)).status,401)
+  assert.equal((await call('english-choice',option,auth)).status,400)
+  assert.equal((await call('english-plan',{day:26})).status,400)
+  for(let day=21;day<=25;day++)await call('step',{day,step:99,done:true})
+  for(const diff of [{block:21},{block:31},{choice:'wrong'},{kid:'unicorn'}])
+    assert.equal((await call('english-choice',{...option,...diff},auth)).status,400)
+  assert.equal((await call('english-choice',option,auth)).status,200)
+  const plan=async()=> (await call('english-plan',{day:26})).json()
+  assert.deepEqual(await plan(),{mode:'support'})
+  await call('english-choice',{...option,choice:'base'},auth)
+  assert.deepEqual(await plan(),{mode:'support'})
+  const p=await parent()
+  assert.equal(p.englishReport[0].next,27)
+  assert.equal(p.englishReport[0].confirmed,0)
+  const state=await (await call('state')).json()
+  for(const key of ['englishChoices','englishPlans','englishReport'])assert.ok(!(key in state))
+  assert.equal((await (await call('parent',undefined,auth)).json()).kids.unicorn.englishPlans,undefined)
+})
+test('첫 장면은 서버에서 판정한다. 중복 전송·도움 요청·중단·정답 강조와 다시 하기',async t=>{
+  const {call,parent}=await family(t)
+  await call('step',{day:20,step:99,done:true})
+  for(const [day,events,want] of [[21,['m','a'],'도움 뒤'],[22,['help','s'],'미확인'],[23,['f','m','p'],'연습'],[24,['n'],'미확인'],[25,['r'],'혼자']]){
+    const step=lessons[day].steps.findIndex(x=>x.id==='pair')
+    const key=crypto.randomUUID()
+    const post=(index,action,session=key)=>call('english-pair',{day,key:session,index,action})
+    assert.equal((await call('english-plan',{day})).status,200)
+    assert.equal((await post(0,'begin')).status,400)
+    await call('step',{day,step})
+    assert.equal((await post(0,'begin')).status,200)
+    assert.equal((await post(1,'!')).status,400)
+    for(const [i,x] of events.entries()){
+      assert.equal((await post(i+1,x)).status,200)
+      assert.equal((await post(i+1,x)).status,200)
+    }
+    if(day===21)await call('observe',{day,step:'pair',target:'r',area:'읽기',result:'연습'})
+    const other=crypto.randomUUID()
+    await post(0,'begin',other)
+    await post(1,'i',other)
+    await call('step',{day,step:99,done:true})
+    assert.equal((await post(0,'begin')).status,400)
+    const s=await parent(),p=s.englishPlans[day].probe
+    assert.equal(p.result,want)
+    assert.equal(p.first,events[0])
+    assert.equal(s.observations.filter(x=>x.day===day&&x.standard).length,1)
+  }
+  assert.equal((await parent()).englishReport[0].confirmed,1)
+})
+
+test('손으로만 참여해도 앞선 말하기 복습 단계는 보존한다',async t=>{
+  const {call,parent}=await family(t)
+  for(const day of [19,20])await call('word',{day,word:'mat',level:0})
+  await call('word',{day:23,word:'mat',level:2,result:'미확인'})
+  const {mat}= (await parent()).words
+  assert.equal(mat.box,1)
+  assert.equal(mat.due,26)
+  assert.equal(mat.result,'미확인')
+})
+
+test('낱말 공방 칸별 도움은 정해진 목표와 칸 수만 저장하며 아이 설정에 노출하지 않는다',async t=>{
+  const {call,parent}=await family(t)
+  const b={day:32,step:'build',area:'읽기',target:'quiz',result:'도움 뒤',slots:['혼자','도움 뒤','혼자']}
+  for(const diff of [{slots:['?','?','?']},{slots:['혼자']},{target:'other'},{step:'pair'}]){
+    assert.equal((await call('observe',{...b,...diff})).status,400)
+  }
+  assert.equal((await call('observe',b)).status,200)
+  assert.deepEqual((await parent()).observations[0].slots,b.slots)
+  assert.deepEqual((await (await call('state')).json()).observations,[])
+})

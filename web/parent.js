@@ -1,3 +1,4 @@
+import {splitTiles} from './lessons/month2.js'
 import {passkey} from './engine/passkeys.js'
 import {mark,goals} from './engine/journey.js'
 import { growth, areaOf } from './engine/growth.js'
@@ -11,7 +12,7 @@ const KO = {
   rat: 'rat 쥐', log: 'log 통나무', kid: 'kid 아이', jam: 'jam 잼', van: 'van 승합차', vet: 'vet 수의사', web: 'web 거미줄', yam: 'yam 얌', zip: 'zip 지퍼', lip: 'lip 입술', fox: 'fox 여우', box: 'box 상자', six: 'six 여섯', quiz: 'quiz 퀴즈', leg: 'leg 다리', net: 'net 그물', queen: 'queen 여왕', king: 'king 왕', zebra: 'zebra 얼룩말', umbrella: 'umbrella 우산',
   sun: 'sun 해', bus: 'bus 버스', bed: 'bed 침대', hat: 'hat 모자', cup: 'cup 컵', bag: 'bag 가방', dress: 'dress 원피스', shirt: 'shirt 셔츠', shoes: 'shoes 신발', park: 'park 공원', house: 'house 집', school: 'school 학교',
   apple: 'apple 사과', banana: 'banana 바나나', milk: 'milk 우유', juice: 'juice 주스', dad: 'dad 아빠', mom: 'mom 엄마', baby: 'baby 아기', nose: 'nose 코', head: 'head 머리', ears: 'ears 귀', pot: 'pot 냄비', dot: 'dot 점', cap: 'cap 모자', pig: 'pig 돼지',
-  one:'one 하나', two:'two 둘', three:'three 셋', four:'four 넷', five:'five 다섯', big:'big 큰', small:'small 작은', pat:'Pat 이름표', sit:'sit 앉다', fan:'fan 부채', bear: 'bear 곰', elephant: 'elephant 코끼리', red: 'red 빨강', blue: 'blue 파랑', yellow: 'yellow 노랑', hello: 'hello 인사', bye: 'goodbye 인사', yes: 'yes', no: 'no', name: "I'm ___. 이름 말하기", green: 'green 초록', pink: 'pink 분홍', purple: 'purple 보라', cat: 'cat 고양이', like: 'I like ___. 좋아하는 것 말하기', black: 'black 검정', white: 'white 하양', orange: 'orange 주황', dog: 'dog 강아지', fish: 'fish 물고기', bird: 'bird 새', here: 'Here you are. 건네주며 하는 말', thanks: 'Thank you! 고맙다는 말', happy: "I'm happy. 기분 좋아요", sad: "I'm sad. 슬퍼요", angry: "I'm angry. 화났어요", brown: 'brown 갈색', mat: 'mat 혼자 읽기', sat: 'sat 혼자 읽기', sam: 'Sam 이름표 혼자 읽기', browndog: 'A brown dog. 색깔과 동물 함께 말하기', greenfish: 'A green fish. 색깔과 동물 함께 말하기' }
+  one:'one 하나', two:'two 둘', three:'three 셋', four:'four 넷', five:'five 다섯', big:'big 큰', small:'small 작은', pat:'Pat 이름표', sit:'sit 앉다', fan:'fan 부채', bear: 'bear 곰', elephant: 'elephant 코끼리', red: 'red 빨강', blue: 'blue 파랑', yellow: 'yellow 노랑', hello: 'hello 인사', bye: 'goodbye 인사', yes: 'yes', no: 'no', name: "I'm ___. 이름 말하기", green: 'green 초록', pink: 'pink 분홍', purple: 'purple 보라', cat: 'cat 고양이', like: 'I like ___. 좋아하는 것 말하기', black: 'black 검정', white: 'white 하양', orange: 'orange 주황', dog: 'dog 강아지', fish: 'fish 물고기', bird: 'bird 새', here: 'Here you are. 건네주며 하는 말', thanks: 'Thank you! 고맙다는 말', happy: "I'm happy. 기분 좋아요", sad: "I'm sad. 슬퍼요", angry: "I'm angry. 화났어요", brown: 'brown 갈색', mat: 'mat 매트', sat: 'sat 앉았어요', sam: 'Sam 이름표', browndog: 'A brown dog. 색깔과 동물 함께 말하기', greenfish: 'A green fish. 색깔과 동물 함께 말하기' }
 const HOW = ['혼자 말했어요', '힌트를 듣고 말했어요', '골라서 답했어요', '같이 말했어요']
 const MOOD = { happy: '기분 좋음', sad: '슬픔', angry: '화남' }, KIND = { pet: '색칠한 친구', name: '이름표', sign: '간판', letter: '글자 쓰기', free: '자유 그림', cat: '고양이 그림', gift: '손님에게 준 그림', like: '내가 좋아하는 것', fish: '물고기 그림', bird: '새 그림', dog: '강아지 그림', feel: '마음 그림', mood: '오늘 내 기분', bear: '갈색 곰 동물 카드', picnic:'소풍 그림', poster:'가족 소개 포스터', exhibit:'구름 전시회 작품', journey:'여행 그림', story:'햇살 그림책' }
 let session=await api("GET","session"), token, tab = 'unicorn', seen = {}
@@ -98,11 +99,89 @@ function settings(all) {
     el('h2', '부모 PIN'), el('p', '새 기기에서 가게를 처음 열 때와 부모 화면을 열 때 써요. 숫자 6~8자리로 정해 주세요.'), f]
 }
 
+const modes={base:'평소대로 세 장',auto:'추천 적용',support:'두 장으로 함께',challenge:'도전 한 번'}
+function englishCard(kid,s){
+  const plans=s.englishPlans||{}
+  const card=el('section',undefined,{className:'english'})
+  if(!s.days[21]&&!plans[21]){
+    card.append(el('strong','21회차부터 영어 글자 짝을 살펴봐요.'),
+      el('p','다섯 회차를 마치면 여기에서 아이에게 맞는 연습을 고를 수 있어요.',{className:'muted'}))
+    return card
+  }
+  const reports=s.englishReport
+  const current=reports.find(r=>r.ready && !s.days[r.block+4]?.done) || reports.find(r=>!r.ready)
+  const {block,choice,mode,reason,next,ready,final}=current
+  card.dataset.english=block
+  const title=final?'36~40회차를 마쳤어요':ready?block+'~'+(block+4)+'회차 연습':'21~25회차 관찰 중'
+  card.append(el('span','영어  /  대소문자 짝짓기',{className:'badge'}),el('h2',title))
+  const tally=r=>r.confirmed?'혼자 '+r.solo+'번 · 도움 뒤 '+(r.confirmed-r.solo)+'번':'아직 확인 전'
+  const history=r=>{
+    const detail=el('details')
+    detail.append(el('summary',(r.block-5)+'~'+(r.block-1)+'회차 · '+tally(r)))
+    for(const row of r.rows){
+      if(!row.done&&!row.date)continue
+      const p=plans[row.day]?.probe, line=el('div',undefined,{className:'case-row'})
+      const hint=p?.hint==='answer'?'정답 표시':p?.hint==='reduce'?'한 장 덜기':''
+      const first=p?.first==='help'?'도움 요청':p?.first?'첫 선택 '+p.first:''
+      line.append(el('strong',row.day+'회차 · '+row.target.toUpperCase()+' → '+row.target),
+        el('span',row.date||'—',{className:'muted'}),
+        el('span',[first,hint,row.result,row.exclude && row.exclude!==row.result?'제외 ('+row.exclude+')':''].filter(Boolean).join(' · ')))
+      detail.append(line)
+      const plan=plans[row.day]
+      if(row.day>=26 && plan)detail.append(el('small','부모 설정 '+modes[plan.choice]+' · 시작 '+modes[plan.mode]+(plan.played && plan.mode!=='base'?' · 아이 선택 '+modes[plan.played]:'')))
+    }
+    if(!r.rows.some(x=>x.done||x.date))detail.append(el('p','아직 첫 문제를 풀기 전이에요.'))
+    for(const {target,from,to} of r.comparisons)
+      detail.append(el('p',target.toUpperCase()+' 짝 · '+from.day+'회차 '+from.result+' → '+to.day+'회차 '+to.result))
+    return detail
+  }
+  if(!final){
+    if(ready)card.append(el('strong','추천  ·  '+modes[mode]),
+      el('p',(block-5)+'~'+(block-1)+'회차 · '+tally(current)+' · 비교 제외 '+(5-current.confirmed)+'번',{className:'muted'}))
+    card.append(el('p',reason))
+    const active=Object.keys(plans).find(n=>!s.days[n]?.done)
+    if(active){
+      const p=plans[active]
+      card.append(el('p',active+'회차 · '+modes[p.mode]+' (진행 중)'+(p.rested?' 오랜만이라 기본으로 시작해요.':'')+
+        (p.played && p.played!==p.mode?' 아이 선택 · '+modes[p.played]:''),{className:'locked'}))
+    }
+    if(ready && next){
+      const buttons=el('div',undefined,{className:'choices',role:'group'})
+      buttons.setAttribute('aria-label','다음 수업의 글자 짝 연습')
+      card.append(el('h3',next===block+4?next+'회차에 적용':next+'회차부터 '+(block+4)+'회차까지'),buttons)
+      for(const [value,label] of Object.entries(modes)){
+        const b=act(label,async()=>{
+          for(const button of buttons.children)button.disabled=true
+          try{
+            await api('POST','english-choice',{kid,block,choice:value},head())
+            if(tab===kid)await show()
+          }finally{for(const button of buttons.children)button.disabled=false}
+        })
+        b.dataset.choice=value
+        b.setAttribute('aria-pressed',choice===value)
+        buttons.append(b)
+      }
+      const used=Object.entries(plans).some(([n,p])=>n>=block && n<=block+4 && p.mode==='challenge')
+      const selected=choice==='auto'?mode:choice
+      const note=selected==='challenge'?(used?'도전 기회를 이미 드렸어요. 남은 수업은 세 장으로 해요.':'비슷한 글자를 한 번만 섞어 볼지 아이에게 물어요.'):
+        selected==='support'?'한 문제만 두 장으로 제안해요. 아이가 세 장을 골라도 돼요.':'익숙한 세 장을 보여 줘요. 언제든 함께 할 수 있어요.'
+      card.append(el('p',note,{role:'status'}),el('small','선택하면 바로 저장돼요. '+(block+4)+'회차까지만 적용해요.'))
+    }else if(ready)card.append(el('p','이미 시작한 수업은 그대로 진행해요.'))
+    else card.append(el('p','26회차부터 부모가 추천을 적용하거나 직접 고를 수 있어요. 고르지 않으면 세 장으로 계속해요.'))
+  }
+  card.append(el('p','대문자를 보고 소문자 세 장에서 찾은 첫 반응만 봐요. 한국 날짜로 하루 한 번만 세고, 연습과 미확인은 빼요.',{className:'muted'}))
+  for(const r of [...reports].reverse()){
+    if(r===current || r.rows.some(x=>x.done || x.date))card.append(history(r))
+  }
+  return card
+}
+
 function record(kid, s) {
   const all = Object.keys(s.days).map(Number).filter(x => L[x]).sort((a, b) => a - b), n = all.includes(seen[kid]) ? seen[kid] : all.at(-1) ?? 1
   const d = s.days[n], les = L[n], out = [], pet = {...PETS[s.journey.active],shop:mark(kid)}, newest = n === (all.at(-1) ?? 1)
   const heard = s.heard.filter(x => (x.day || 1) === n && !x.again), more = s.heard.filter(x => (x.day || 1) === n && x.again), drawings = s.drawings.filter(x => x.day ? x.day === n : newest)
   out.push(el('p',mark(kid)+' · '+pet.name+' · '+goals[s.journey.goal]))
+  if(s.englishReport)out.push(englishCard(kid,s))
   const own = p => p+'?kid='+kid+(session.private?'':'&p='+token)
   const manage = () => {
     if(session.private)return [el('h2','내 코드'),el('p',s.hasPin?'기존 네 자리 코드를 그대로 써요.':'처음 쓸 네 자리 코드를 정해 주세요.'),act('코드 정하기',async()=>{
@@ -144,16 +223,22 @@ function record(kid, s) {
     const count = r => group.filter(x=>x.result===r).length
     const solo = count('혼자'), helped = count('도움 뒤')
     const score = solo + helped ? '첫 시도 '+solo+'/'+(solo+helped)+' · 도움 뒤 '+helped : '판단 보류'
-    out.push(el('h3',area+' · '+(area==='쓰기 연습'?group.length+'번 연습':score+' · 미확인 '+count('미확인'))))
+    if(area==='글자 짝짓기' && n>=21)out.push(el('h3',area))
+    else out.push(el('h3',area+' · '+(area==='쓰기 연습'?group.length+'번 연습':score+' · 미확인 '+count('미확인')+(count('연습')?' · 연습 '+count('연습'):''))))
     for (const x of group) {
+      if(x.step==='pair' && n>=21){
+        out.push(el('p',x.target+' · '+(x.standard?'첫 문제':'연습 문제')+' · '+x.result))
+        continue
+      }
       const prev = rows.filter(y=>y.day<n && y.date<x.date && areaOf(y)===area && y.target===x.target && y.step===x.step).at(-1)
       out.push(el('p',x.target+' · '+(prev ? prev.day+'회차 '+prev.result+' → ' : '')+x.result+' ('+(L[n].steps.find(v=>v.id===x.step)?.name||x.step)+')'))
+      if(x.slots)out.push(el('p',splitTiles(x.target).map((ch,i)=>ch+' '+x.slots[i]).join('  /  '),{className:'muted'}))
     }
   }
   const {later,changed}=growth(rows,n)
-  for(const [title,items] of [['3~7일 뒤 다시 떠올리기',later],[n>=11?'말투가 달라진 부탁 듣기':'Can I have …?로 바뀐 주문 듣기',changed]]){
+  for(const [title,items] of [['마지막 말하기 관찰 3~7일 뒤',later],[n>=11?'말투가 달라진 부탁 듣기':'Can I have …?로 바뀐 주문 듣기',changed]]){
     if(!items.length)continue
-    const known=items.filter(x=>x.result!=='미확인')
+    const known=items.filter(x=>['혼자','도움 뒤'].includes(x.result))
     const score=known.length?'첫 시도 '+known.filter(x=>x.result==='혼자').length+'/'+known.length:'판단 보류'
     out.push(el('h3',title+' · '+score),el('p',items.map(x=>x.target.replaceAll('_',' ')+' '+x.result).join(' · ')))
   }
@@ -177,7 +262,7 @@ function record(kid, s) {
   if (first) out.push(el('h2', first.keep === 'firstday' ? '첫 목소리' : '앨범에 남긴 목소리'), el('audio', undefined, { controls: true, preload: 'none', src: own(`/recordings/${first.id}.wav`) }))
   if (d.stamps?.length) { const u = el('ul'); d.stamps.forEach(x => u.append(el('li', x))); out.push(el('h2', '스스로 찍은 도장'), u) }
   const words = Object.entries(s.words).map(([w, x]) => [w, metAt(x) > n && x.before && metAt(x.before) === n ? x.before : x]).filter(([, x]) => metAt(x) === n).sort((a, b) => b[1].level - a[1].level)
-  if (words.length) { const t = el('table'); t.innerHTML = '<thead><tr><th>말</th><th>어떻게 답했나</th><th>다시 만날 때</th></tr></thead>'; const b = el('tbody'); words.forEach(([w, x]) => { const r = el('tr'); r.append(el('td', KO[w] || w), el('td', HOW[x.level]), el('td', `${dueAt(x)}회차`)); b.append(r) }); t.append(b); out.push(el('h2', `${n}회차에서 한 말`), t) }
+  if (words.length) { const t = el('table'); t.innerHTML = '<thead><tr><th>말</th><th>어떻게 답했나</th><th>다시 만날 때</th></tr></thead>'; const b = el('tbody'); words.forEach(([w, x]) => { const r = el('tr'); r.append(el('td', KO[w] || w), el('td', x.result || HOW[x.level]), el('td', `${dueAt(x)}회차`)); b.append(r) }); t.append(b); out.push(el('h2', `${n}회차에서 한 말`), t) }
   if (d.letters) { const hard = Object.entries(d.letters).filter(([, v]) => v).map(([k]) => k); out.push(el('h2', '글자 찾기'), el('p', hard.length ? `한 번에 찾지 못한 글자: ${hard.join(', ')}` : '여섯 글자를 모두 한 번에 찾았어요.')) }
   if (drawings.length) { const g = el('div', undefined, { className: 'pics' }); [...drawings].reverse().forEach(x => { const f = el('figure'); f.append(el('img', undefined, { src: own('/drawings/' + x.name), alt: KIND[x.kind] || '그림', loading: 'lazy' }), el('figcaption', KIND[x.kind] || '그림')); g.append(f) }); out.push(el('h2', '그림'), g) }
   const said = (title, rows, note) => {

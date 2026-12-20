@@ -3,8 +3,8 @@ export function growth(rows,day) {
   const now=rows.filter(x=>x.day===day)
   const later=now.filter(x=>{
     if(x.step!=='recall' || x.area!=='말하기') return false
-    const previous=rows.filter(y=>y.day<day && y.area===x.area && y.target===x.target && y.date<x.date).at(-1)
-    if(previous?.result!=='혼자')return false
+    const previous=rows.filter(y=>y.day<day && y.target===x.target).at(-1)
+    if(previous?.area!==x.area || previous.result!=='혼자')return false
     const gap=(Date.parse(x.date)-Date.parse(previous.date))/86400000
     return gap>=3 && gap<=7
   })

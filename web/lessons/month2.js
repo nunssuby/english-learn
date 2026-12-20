@@ -1,3 +1,4 @@
+import {rounds} from '../engine/adaptive.js'
 import {tripArt, orderArt} from '../art/trip.js'
 import {plans} from './monthPlans.js'
 import {letterGuide, LETTERS} from '../engine/draw.js'
@@ -6,7 +7,7 @@ import {drawingUrl} from '../engine/api.js'
 import {COLORS, shuffle, watch, mirror, repeat, stamps, decorate, knock, leave, mine, sayMood} from './common.js'
 
 const videos={r:'BnXPFg91asw',l:'ctWcLgqXgO0',k:'s9atXmndIkM',j:'JwG8A-nXtoA',v:'xhSeugHZXQ0',w:'oZxmic4uZ8U',y:'HGVXtVuusy8',z:'yBgtXf4B8FA'}
-const sets=['ram','lst','kpf','jin','rlkj','vod','wcg','yub','zeh','vwyz','xks','qug','xsz','qpbd','zjqx','abd','epq','ilm','orv','uwy']
+const sets=['arm','slt','pkf','ijn','rlkj','odv','acw','uby','pez','hvwy','okx','guq','asx','bpdq','rjxz','abd','epq','ilm','orv','uwy']
 const lines=['A cat on a mat.','A red bed.','A pig can sit.','A dog on a log.','Run in the sun.']
 const symbols={
   rat:'🐀',leg:'🦵',lip:'👄',log:'🪵',kid:'🧒',kite:'🪁',king:'🤴',jam:'🍓🫙',jet:'✈️',jug:'🫗',
@@ -23,9 +24,9 @@ const tiles=letters=>letters.map(id=>({id,html:id,cls:'letter',label:id}))
 const pair=ch=>ch.toUpperCase()+' '+ch
 export const splitTiles=word=>word.match(/qu|[a-z]/g)
 const pool=['rat','cat','log','dog','kid','pig','jam','mat','van','fan','web','bed','zip','lip','fox','box','six','sit','quiz','sun','bus','hat','cup','leg','vet','net','apple','bag','bird','fish','milk']
-export function reviewWords(day,words={}){
+export function reviewWords(day,words={},available=()=>true){
   const fallback=plans[day-21][4].split(' ')
-  const candidates=Object.fromEntries(Object.entries(words).filter(([w,r])=>pool.includes(w)&&r.n<day))
+  const candidates=Object.fromEntries(Object.entries(words).filter(([w,r])=>pool.includes(w)&&available(w)&&r.n<day&&w!==plans[day-21][3].split(' ')[0]))
   const [first]=pickReview(candidates,day,fallback,1)
   return first?[first,fallback.find(w=>w!==first)]:fallback
 }
@@ -35,7 +36,7 @@ export function practiceLetters(day,observations=[]){
   const seen=new Map()
   for(const r of observations)if(r.step==='pair'&&r.day<day&&/^[a-z]$/.test(r.target))seen.set(r.target,r)
   const extra=[...seen.values()].filter(r=>r.result==='도움 뒤'&&!base.includes(r.target)).sort((a,b)=>a.day-b.day)[0]
-  return extra?[...base,extra.target]:base
+  return extra?[base[0],extra.target,base[2]]:base
 }
 async function recall(k,[word,other],read=false){
   const model='e_'+word
@@ -46,25 +47,49 @@ async function recall(k,[word,other],read=false){
 }
 async function matchCases(k,day){
   const letters=practiceLetters(day,k.state.observations)
-  const upper=day%2===0
-  for(const [i,ch] of shuffle(letters).entries()){
-    const options=shuffle(letters.map(x=>upper?x.toUpperCase():x))
-    const cue=upper?ch:ch.toUpperCase()
-    const count=await k.think(tiles(options),upper?ch.toUpperCase():ch,()=>['t_help'],
-      i?[]:[upper?'t_switchcase':'t_pair'],'<div class="case-cue">'+cue+'</div>')
-    k.observe('읽기',ch,count?'도움 뒤':'혼자')
+  const plan=k.english || {mode:'base'}
+  const list=rounds(day,letters)
+  k.pairEvent?.('begin')
+  for(let i=0;i<list.length;i++){
+    if(i===1){
+      let mode=plan.played||'base'
+      if(!plan.played && ['support','challenge'].includes(plan.mode)){
+        k.clear()
+        mode=await k.buttons([[plan.mode,plan.mode==='support'?'두 장으로 같이 할래요':'도전할래요'],['base','평소대로 세 장','plain']])
+      }
+      k.pairEvent?.(mode)
+      list[i]=rounds(day,letters,mode)[i]
+    }
+    const round=list[i]
+    let options=round.options
+    let show=i===0 && day===25 && !k.state.observations?.some(r=>r.day===21 && r.step==='pair' && r.target==='r')
+    let result=show?'연습':'혼자'
+    for(let turn=0;;turn++){
+      const action=await k.pairPick({...round,options,show},turn?'t_help':round.answer===letters[i]?'t_pair':'t_switchcase')
+      if(i===0)k.pairEvent?.(action)
+      if(action===round.answer)break
+      if(turn || show || options.length===2){
+        show=true
+        result='연습'
+      }else{
+        result=action==='help'?'미확인':'도움 뒤'
+        const remove=action==='help'?[...options].find(x=>x!==round.answer):action
+        options=options.replace(remove,'')
+      }
+    }
+    if(i>0)k.observe('읽기',letters[i],result)
   }
 }
 async function assemble(k,word){
   const letters=splitTiles(word), sound='e_'+word
-  let helped=false
+  const results=[]
   for(const [i,ch] of letters.entries()){
     const slots=letters.map((x,j)=>j<i?x:'＿').join(' ')
     const count=await k.think(tiles(shuffle([...letters])),ch,()=>['t_help',sound],
       i?[sound]:['t_build',sound],'<div class="case-cue">'+slots+'</div>')
-    if(count)helped=true
+    results.push(count>1?'연습':count?'도움 뒤':'혼자')
   }
-  k.observe('읽기',word,helped?'도움 뒤':'혼자')
+  k.observe('읽기',word,results.includes('연습')?'연습':results.includes('도움 뒤')?'도움 뒤':'혼자',{slots:results})
   k.clear();k.cards([{pic:word,cap:word}]);await k.e(sound)
 }
 const contrasts=[['cap','cup'],['leg','log'],['sit','sat'],['pot','pat'],['cup','cap']]
@@ -72,7 +97,7 @@ async function vowels(k,day){
   const [target,other]=contrasts[day-36]
   const tries=await k.think(shuffle([target,other]).map(id=>({id,html:id,cls:'word3'})),target,
     ()=>['e_'+other,550,'e_'+target],['t_vowels','e_'+target])
-  k.observe('듣기',target,tries?'도움 뒤':'혼자')
+  k.observe('듣기',target,tries>1?'연습':tries?'도움 뒤':'혼자')
 }
 async function story(k,day){
   if(day===40){
@@ -111,7 +136,7 @@ export function adventure(id){
       const c=await k.pick(cards(['happy','sad','angry']),['t_my_mood'])
       k.note({mood:c.id});await sayMood(k,c.id,['t_my_say']);await k.e('e_im_'+c.id)
     }},
-    {id:'recall',name:'먼저 떠올리기',corner:0,run:k=>recall(k,reviewWords(id,k.state.words))},
+    {id:'recall',name:'먼저 떠올리기',corner:0,run:k=>recall(k,reviewWords(id,k.state.words,w=>k.pic[w] && (!k.lines || k.lines['e_'+w])))},
     {id:'hear',name:'낱말 속 소리 찾기',corner:1,async run(k){
       const cue=letter==='q'?'t_q':letter==='x'?'t_x':fresh?'t_detective':'t_review'
       if(fresh){k.cards([{html:pair(letter),cls:'word3'}]);await k.t('t_letter')}

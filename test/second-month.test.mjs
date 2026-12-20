@@ -115,6 +115,7 @@ test('20개 수업의 실제 오답·도움말·직접 선택 경로에서도 �
         tell(say);check(model);tell(hint);choices.forEach(c=>check(c.sound))
       },
       explore(list,say){cards(list);tell(say);list.forEach(c=>check(c.say||'e_'+c.id))},
+      pairPick(r,prompt){check(prompt);assert.ok(r.options.includes(r.answer));return r.answer},
       think(list,target,hint,say){
         cards(list);tell(say)
         assert.ok(list.some(c=>c.id===target),target)

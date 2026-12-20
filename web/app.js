@@ -126,6 +126,18 @@ async function lesson(n, state, from, again) {
   const L = LESSONS[n], { lines, url } = await prepare(n), steps = again ? L.steps.filter(s => again.includes(s.id)) : L.steps, first = again ? 0 : from ?? (state.days[n]?.step || 0)
   A.setVoices(url)
   const k = makeKit({ day: n, lines, state, pet, skipper: who === 'preview', again: !!again })
+  if (who === 'child' && !again && n>=21 && n<=40) {
+    // 수업을 열 때 확정하고, 짝짓기 기록은 앞 단계 저장과 같은 순서로 보낸다.
+    try {
+      k.english=await api('POST','english-plan',{day:n})
+      const key=crypto.randomUUID()
+      let index=0
+      k.pairEvent=action=>{
+        const event={day:n,key,index:index++,action}
+        later(()=>api('POST','english-pair',event))
+      }
+    } catch { k.english={mode:'base'} }
+  }
   if (who === 'guest') k.hand = k.touchOnly = true
   // 코인은 바로 보여 주고, 저장이 모두 끝난 뒤에 서버의 수와 맞춘다.
   const agree = r => { if (r && !pending()) k.setCoins(r.coins) }

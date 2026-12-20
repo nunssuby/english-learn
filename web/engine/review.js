@@ -13,3 +13,10 @@ export function pickReview(words, n, needed = [], max = 8) {
     .sort(([a, x], [b, y]) => (y.level >= 2) - (x.level >= 2) || needed.includes(b) - needed.includes(a) || dueAt(x) - dueAt(y))
     .slice(0, max).map(([k]) => k)
 }
+
+// 손으로 답하거나 본보기를 따라 한 말은 연습일만 갱신한다.
+export function nextReview(old,level,n,result) {
+  if(n<21 || !['미확인','연습'].includes(result))return schedule(old,level,n)
+  const box=old?.box??0
+  return {box,level:old?.level,n,due:n+GAPS[box]}
+}

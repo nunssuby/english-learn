@@ -116,7 +116,24 @@ test('가상 보안 키로 등록·재인증하고 승인한 자녀만 열고 �
   assert.equal((await call('step',{day:10,step:1,done:true,coins:500},scoped)).status,400)
   const lessons=(await import('../web/lessons/index.js')).default
   for (const day of Object.keys(lessons).map(Number)) {
+    if(day===26){
+      const option={kid:'dragon',block:26,choice:'challenge'}
+      assert.equal((await call('english-choice',option,scoped)).status,401)
+      assert.equal((await call('english-choice',option,guardian)).status,200)
+      assert.equal((await call('english-plan',{day},child)).status,409)
+      assert.equal((await call('english-plan',{day},guardian)).status,401)
+      assert.deepEqual(await (await call('english-plan',{day},scoped)).json(),{mode:'challenge'})
+    }
+    if(day===27)assert.deepEqual(await (await call('english-plan',{day},scoped)).json(),{mode:'base'})
     for (const [i,step] of lessons[day].steps.entries()) {
+      if(day===26&&step.id==='pair'){
+        const key=crypto.randomUUID()
+        for(const [index,action] of ['begin','o','base'].entries())
+          assert.equal((await call('english-pair',{day,key,index,action},scoped)).status,200)
+        const {kids}=await (await call('parent',null,guardian)).json()
+        assert.equal(kids.dragon.englishPlans[day].played,'base')
+        assert.equal(kids.unicorn.englishPlans,undefined)
+      }
       const r=await call('step',{day,id:step.id,step:i+1,done:true,coins:500},scoped)
       assert.equal(r.status,200,day+' '+step.id)
     }
@@ -126,7 +143,8 @@ test('가상 보안 키로 등록·재인증하고 승인한 자녀만 열고 �
     assert.equal((await call('observe',observation,scoped)).status,200)
   }
   const final=await (await call('state',null,child)).json()
-  assert.deepEqual(final.observations.map(x=>x.target),['b'])
+  assert.deepEqual(final.observations.map(x=>x.target),['o','b'])
+  assert.ok(!final.englishPlans && !final.englishChoices && !final.englishReport)
   assert.equal(final.journey.level,8)
   assert.equal(final.journey.ending?.goal,'rocket')
   assert.deepEqual(final.journey.pages,[5,10,15,20,25,30,35,40])

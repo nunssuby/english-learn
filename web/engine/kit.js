@@ -1,3 +1,4 @@
+import {readingResult} from './adaptive.js'
 import { VISITORS, teacher, pic, icon, coin, items as DECO, svgUrl } from '../art/art.js'
 import * as A from './audio.js'
 import { listen } from './mic.js'
@@ -21,7 +22,7 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
     <section class="tray"></section>`
   const el = { tray: $('.tray'), uni: $('.unicorn'), sam: $('.visitor'), samSay: $('.say.sam'), uniSay: $('.say.uni'), text: $('.counter p'), who: $('.counter .who'), coins: $('.purse span') }
   const pics = { ...pic, ...pet.pic }
-  const k = { el, day, state, pet, pic: pics, icon, A, sfx: A.sfx, hand: false, listening: false }
+  const k = { el, day, lines, state, pet, pic: pics, icon, A, sfx: A.sfx, hand: false, listening: false }
   const text = key => lines[key]?.[1] ?? ''
 
   // wide: 이야기를 볼 때, tall: 아래 자리가 많이 필요할 때
@@ -95,10 +96,38 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
     k.quiet(); return c
   }
   // 다시 생각해 보는 고르기. 다른 것을 고르면 again의 말을 하고 또 고른다. 세 번째에는 답에 불이 들어온다.
-  k.observe = (area, target, result) => {
+  k.observe = (area, target, result, {slots}={}) => {
     if (!state.id || again || !target) return
     const step = window.__step
-    later(() => api('POST', 'observe', { day, step, area, target, result }))
+    later(() => api('POST', 'observe', { day, step, area, target, result, slots }))
+  }
+  k.pairPick = async ({cue,answer,options,show},prompt) => {
+    k.clear()
+    const side=h('<div class="pair-side"></div>')
+    side.append(h('<div class="case-cue">'+cue+'</div>'))
+    el.tray.append(side)
+    const action=await new Promise(resolve=>{
+      const tiles=[...options].map(id=>({id,html:id,cls:'letter',label:id}))
+      for(let i=tiles.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1))
+        ;[tiles[i],tiles[j]]=[tiles[j],tiles[i]]
+      }
+      k.cards(tiles,{onTap:(c,b)=>{
+        b.classList.add(c.id===answer?'good':'wiggle')
+        resolve(c.id)
+      }})
+      if(show)tiles.find(x=>x.id===answer).el.classList.add('good')
+      else{
+        const help=h('<button class="link">같이 할래요</button>')
+        help.onclick=fresh(()=>resolve('help'))
+        side.append(help)
+      }
+      k.tell([prompt])
+    })
+    k.quiet()
+    if(action===answer)A.sfx.good()
+    await k.sleep(320)
+    return action
   }
   k.think = async (list, right, again, say, aside) => {
     for (let tries = 0; ; tries++) {
@@ -108,7 +137,7 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
       if (c.id === right) {
         const task = day + ':' + window.__step
         if (['1:jars','2:find','3:paint','4:hi','6:find'].includes(task) || (day >= 7 && ['find','change'].includes(window.__step)))
-          k.observe('듣기', right, tries ? '도움 뒤' : '혼자')
+          k.observe('듣기', right, day>=21 && tries>1 ? '연습' : tries ? '도움 뒤' : '혼자')
         A.sfx.good(); b.classList.add('good'); await k.sleep(320); return tries }
       b.classList.add('wiggle'); await k.sleep(350); say = await again?.(c, tries)
     }
@@ -241,8 +270,9 @@ export function makeKit({ day, lines, state, pet, skipper = false, again = false
       s = next(s, ev)
     }
     k.quiet(); k.clear()
-    if (word && !['any','order'].includes(word)) k.observe((window.__step==='read'||['sam','sat','mat','sit','pat','fan'].includes(word)) ? '읽기' : '말하기', word, spoken)
-    if (word && word !== 'any' && !again) later(() => api('POST', 'word', { word, level: s.level, day }))
+    const [area,result]=readingResult(day,window.__step,word,spoken)
+    if (word && !['any','order'].includes(word)) k.observe(area,word,result)
+    if (word && word !== 'any' && !again) later(() => api('POST', 'word', { word, level: s.level, day, result }))
     A.sfx.good(); return s.level
   }
 
